@@ -152,7 +152,8 @@ footer{background:#0a1921;color:var(--paper);font-size:clamp(16px,1.25vw,21px)}
 .colophon nav{display:flex;gap:1.6em;align-items:center;justify-content:center}
 .colophon nav a{white-space:nowrap}
 #theatre{background:#081a23 url(paper.svg);border:1px solid #c99458;padding:0;color:var(--pale);width:min(1260px,94vw,calc((100dvh - 154px)*1.7778));overflow:auto;max-width:100%;max-height:97dvh;box-shadow:0 12px 56px #05132195}
-#theatre::backdrop{background:#040e15e6;backdrop-filter:blur(6px)}
+/* Keep the page behind the film out of the video compositing pass. */
+#theatre::backdrop{background:#040e15}
 .screenTop,.screenBottom{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 17px}
 #showTitle{font-size:clamp(23px,2.4vw,38px);margin-top:5px}
 #shut{font-size:17px}
