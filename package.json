@@ -20,6 +20,7 @@
     "test:access": "node tests/access.js",
     "test:layout": "node tests/layout.js",
     "test:render": "node tests/render.js",
+    "test:recovery": "node tests/recovery.js",
     "test:engines": "node tests/engines.js",
     "test:sound": "node tests/autoplay.js && node tests/sound.js",
     "test:files": "node tests/published.js"
