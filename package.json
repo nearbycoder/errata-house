@@ -13,9 +13,19 @@
     "test:browser": "node tests/browser.js",
     "test:entrance": "node tests/entrance.js",
     "test:editions": "node tests/editions.js",
-    "test:journey": "node tests/journey.js"
+    "test:journey": "node tests/journey.js",
+    "test:site": "node tests/site.js",
+    "test:workshop": "node tests/workshop.js",
+    "test:expedition": "node tests/expedition.js",
+    "test:access": "node tests/access.js",
+    "test:layout": "node tests/layout.js",
+    "test:engines": "node tests/engines.js",
+    "test:sound": "node tests/sound.js",
+    "test:files": "node tests/published.js"
   },
   "devDependencies": {
+    "@napi-rs/canvas": "^1.2.1",
+    "axe-core": "^4.14.1",
     "playwright": "^1.66.1"
   }
 }

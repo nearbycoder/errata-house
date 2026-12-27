@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#132732">
+  <title>Errata House · A paper-folding puzzle adventure</title>
+  <meta name="description" content="A family has been erased. You’re the footnote that got away. Fold a haunted book, outwit a red pencil and put the missing names back in print. A free browser game.">
+  <meta property="og:title" content="Errata House">
+  <meta property="og:description" content="You’re the footnote that got away. Fold a haunted book and change the family history.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://nearbycoder.github.io/errata-house/">
+  <meta property="og:image" content="https://nearbycoder.github.io/errata-house/media/cover.webp">
+  <meta property="og:image:alt" content="A wide-eyed ink footnote runs across an open book, one step ahead of a giant red pencil.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="mark.svg">
+  <link rel="preload" as="font" href="fonts/im-fell-english-400-normal.woff2" type="font/woff2" crossorigin>
+  <link rel="preload" as="font" href="fonts/alegreya-700-normal.woff2" type="font/woff2" crossorigin>
+  <link rel="preload" as="image" href="media/cover.webp">
+  <link rel="stylesheet" href="shared.css">
+  <link rel="stylesheet" href="binding.css">
+</head>
+<body>
+<a class="skip" href="#record">Skip to the game</a>
+<header class="mast" id="top">
+  <div class="mastInner">
+    <a class="imprint" href="#top" aria-label="Errata House, top of page"><img src="mark.svg" alt="" width="39" height="39"> Errata House</a>
+    <nav class="links" id="links" aria-label="Main menu">
+      <a href="#record">The game</a>
+      <a href="#plates">Gallery</a>
+      <a href="#guide">How to play</a>
+      <a href="https://github.com/nearbycoder/errata-house" class="source">Source <i data-icon="launch" data-size="16"></i></a>
+    </nav>
+    <button class="menu" aria-label="Menu" aria-expanded="false" aria-controls="links"><i data-icon="menu"></i></button>
+  </div>
+</header>
+<main>
+  <section class="frontispiece" aria-labelledby="title">
+    <div class="cover">
+      <div class="coverPicture" role="img" aria-label="An ink footnote with a flying red scarf runs from a red pencil. High on the hill behind them stands a many-windowed house."></div>
+      <div class="coverType">
+        <p class="kicker"><span></span>A paper-folding puzzle adventure<span></span></p>
+        <h1 id="title">Errata<br><span>House</span></h1>
+        <p class="tagline">You’re the footnote that got away.</p>
+        <div class="playButtons">
+          <a class="cta primary" href="play/"><i data-icon="play" data-size="24"></i>Play free</a>
+          <a class="cta" href="media/trailer-720.mp4" data-film><i data-icon="film" data-size="24"></i>Watch trailer</a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="voiceStrip">
+    <div class="wings"></div>
+    <button id="voice" aria-pressed="false">
+      <span class="soundIcon"><i data-icon="sound" data-size="23"></i></span>
+      <span class="citation"><q>I distinctly remember deleting you.</q><span class="by">The Editor</span></span>
+      <span class="visually-hidden" id="voiceAction">Play the recording</span>
+    </button>
+    <div class="wings"></div>
+    <audio id="recording" preload="none" src="media/voice.mp3"></audio>
+  </div>
+  <section class="spread start" id="record">
+    <div class="sectionType">
+      <div class="index">I <span>In the family record</span></div>
+      <h2>A house with<br> two histories.</h2>
+      <p>In one edition, the river took the Vales. In the other, their house was always empty. Either way, the Editor got the keys.</p>
+      <p>Somewhere in the binding, a speck of ink grew legs. Now it’s up to you to find the missing letters, slip past the Redactor and put a family back in print.</p>
+      <p class="scrawl">Psst. Try moving the footnotes.</p>
+    </div>
+    <div class="illustration">
+      <img src="media/river.webp" width="1008" height="672" loading="lazy" alt="Mara holds her lamp above a swollen river, her measuring pole deep in the water.">
+      <div class="secret" data-index="0">
+        <span class="handNote" aria-hidden="true">One wet boot. Size four.</span>
+        <button class="correction" aria-expanded="false"><sup>1</sup><span>No personal effects found.</span><i></i></button>
+      </div>
+    </div>
+  </section>
+  <section class="experiment" aria-labelledby="demoTitle">
+    <div class="demoSpread">
+      <div class="sectionType">
+        <div class="index">II <span>At the crease</span></div>
+        <h2 id="demoTitle">Fold the room.</h2>
+        <p>Walk along the edge of a sentence. Tip the paper over and ride it across a gap. The same crease can throw a jet of ink back at the pencil chasing you.</p>
+        <button class="cta pale" id="turn" disabled><i data-icon="fold" data-size="22"></i><span>Try a fold</span></button>
+      </div>
+      <div class="stage">
+        <div id="liveWell"></div>
+        <canvas id="sample" aria-label="The footnote is standing on the left edge of a paper bridge. Fold it across the gap with Try a fold." role="img"></canvas>
+        <div id="foldNote" aria-live="polite">Give the orange strip a turn.</div>
+        <img class="fallback" hidden width="1280" height="720" alt="The first page of Errata House." loading="lazy" src="media/start-01.webp">
+      </div>
+    </div>
+  </section>
+  <section class="spread reverse">
+    <div class="sectionType">
+      <div class="index">III <span>At the Vale Press</span></div>
+      <h2>Every letter<br> earns its ink.</h2>
+      <p>Rescued letters run the press, even while you’re away. Print a Dash to leap across a gap, a Comma to pause your pursuer or a bridge back into an earlier page.</p>
+      <p>Bind twelve chapters to learn the truth. Then look in the margins for four extra puzzles, or print sixteen night proofs with new routes through the house.</p>
+    </div>
+    <div class="illustration">
+      <img src="media/staff.webp" width="1000" height="667" loading="lazy" alt="Little letters with arms and legs pull the lever of a wooden printing press.">
+      <div class="secret" data-index="1">
+        <span class="handNote" aria-hidden="true">One boat. Made of paper.</span>
+        <button class="correction" aria-expanded="false"><sup>2</sup><span>No means of escape.</span><i></i></button>
+      </div>
+    </div>
+  </section>
+  <section class="gallery" id="plates" aria-labelledby="galleryTitle">
+    <div class="galleryGrid">
+      <div class="sectionType">
+        <div class="index">IV <span>Plates from the book</span></div>
+        <h2 id="galleryTitle">Inside the house</h2>
+      </div>
+      <div class="galleryDetail">
+        <div id="figureCaption" aria-live="polite">
+          <h3 id="figTitle">A Loose End</h3>
+          <p id="figDetail">One crease, a letter, and quite a drop.</p>
+        </div>
+        <div class="pager">
+          <button data-slide="-1" aria-label="Previous screenshot"><i data-icon="back"></i></button>
+          <span class="counter">01 / 05</span>
+          <button data-slide="1" aria-label="Next screenshot"><i data-icon="next"></i></button>
+        </div>
+      </div>
+      <div class="frame">
+        <a id="enlarge" href="media/start-01.webp" aria-label="Enlarge game screenshot">
+          <img src="media/start-01.webp" id="still" loading="lazy" width="1280" height="720" alt="An orange paper flap and the winged M in the first library room.">
+          <i class="zoom" data-icon="zoom"></i>
+        </a>
+      </div>
+    </div>
+  </section>
+  <section class="manual spread" id="guide" aria-labelledby="how">
+    <div class="sectionType">
+      <div class="index">V <span>Instructions for fugitives</span></div>
+      <h2 id="how">How to play</h2>
+      <p>Reach the winged letters and get to the door. Take the flower for extra ink. Finish with it within the turn target for a gilt mark.</p>
+      <p>Take your time. The pencil moves when you do. Undo a catch or choose a gentler chase in Settings. Your place is saved in this browser when storage is available.</p>
+      <div class="secret" data-index="2">
+        <span class="handNote" aria-hidden="true">One key. Inside the boot!</span>
+        <button class="correction" aria-expanded="false"><sup>3</sup><span>All keys accounted for.</span><i></i></button>
+      </div>
+    </div>
+    <div class="desk">
+      <div class="tabs" role="tablist" aria-label="Control type">
+        <button role="tab" id="type-K" aria-controls="keys-K" aria-selected="true"><i data-icon="key"></i>Keyboard</button>
+        <button role="tab" id="type-T" aria-controls="keys-T" aria-selected="false" tabindex="-1"><i data-icon="hand"></i>Mouse &amp; touch</button>
+        <button role="tab" id="type-P" aria-controls="keys-P" aria-selected="false" tabindex="-1"><i data-icon="gamepad"></i>Gamepad</button>
+      </div>
+      <div class="binding" role="tabpanel" tabindex="0" id="keys-K" aria-labelledby="type-K">
+        <dl>
+          <div><dt>Walk</dt><dd><kbd>WASD</kbd> or <kbd>↑ ← ↓ →</kbd></dd></div>
+          <div><dt>Fold A, B, C</dt><dd><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></dd></div>
+          <div><dt>Select &amp; fold</dt><dd><kbd>Q</kbd> then <kbd>Space</kbd></dd></div>
+          <div><dt>Preview / undo / retry</dt><dd><kbd>V</kbd> <kbd>Z</kbd> <kbd>R</kbd></dd></div>
+          <div><dt>Dash / Comma</dt><dd><kbd>X</kbd> then move / <kbd>C</kbd></dd></div>
+          <div><dt>Slip at § / wait</dt><dd><kbd>E</kbd> <kbd>.</kbd></dd></div>
+          <div><dt>Pages / press / mute</dt><dd><kbd>B</kbd> <kbd>P</kbd> <kbd>M</kbd></dd></div>
+          <div><dt>Hint / guide / pause</dt><dd><kbd>H</kbd> <kbd>G</kbd> <kbd>Esc</kbd></dd></div>
+        </dl>
+        <p>Press L for the room in words. In menus, move with Tab or the arrows, choose with Enter and go back with Escape.</p>
+      </div>
+      <div class="binding" role="tabpanel" tabindex="0" id="keys-T" aria-labelledby="type-T" hidden>
+        <dl>
+          <div><dt>Walk</dt><dd>Tap paper or swipe</dd></div>
+          <div><dt>Fold</dt><dd>Tap or drag a seal</dd></div>
+          <div><dt>Preview</dt><dd>Eye, then a fold</dd></div>
+          <div><dt>Undo / retry</dt><dd>Back arrow / circle arrow</dd></div>
+          <div><dt>Dash</dt><dd>Dash, then a target</dd></div>
+          <div><dt>Freeze the pencil</dt><dd>Comma</dd></div>
+          <div><dt>Slip</dt><dd>Tap § under your feet</dd></div>
+          <div><dt>Press / menu</dt><dd>Press / pause at the top</dd></div>
+        </dl>
+        <p>Tap the same fold again to confirm a preview. Touch works in portrait and landscape.</p>
+      </div>
+      <div class="binding" role="tabpanel" tabindex="0" id="keys-P" aria-labelledby="type-P" hidden>
+        <dl>
+          <div><dt>Walk or navigate</dt><dd>Left stick or D-pad</dd></div>
+          <div><dt>Select fold</dt><dd><kbd>LB</kbd> <kbd>RB</kbd></dd></div>
+          <div><dt>Start, fold or confirm</dt><dd><kbd>A</kbd></dd></div>
+          <div><dt>Undo or go back</dt><dd><kbd>B</kbd></dd></div>
+          <div><dt>Dash / Comma</dt><dd><kbd>X</kbd> then move / <kbd>Y</kbd></dd></div>
+          <div><dt>Preview / Slip or wait</dt><dd><kbd>LT</kbd> <kbd>RT</kbd></dd></div>
+          <div><dt>Visit the press</dt><dd><kbd>View</kbd></dd></div>
+          <div><dt>Pause / resume</dt><dd><kbd>Start</kbd></dd></div>
+        </dl>
+        <p>On a standard gamepad, the bottom face button confirms. Open Pause for retry, hints, settings and pages.</p>
+      </div>
+    </div>
+  </section>
+  <aside class="keepsake" aria-live="polite">
+    <div class="monogram"><span>1</span><span>2</span><span>3</span></div>
+    <div><h3 id="finds">Three movable footnotes</h3><p id="tip">Slide the Editor’s corrections aside. Each hides a clue to a little gift from the press.</p></div>
+    <a href="media/bookmarks.pdf" class="cta" id="gift" download hidden><i data-icon="download"></i>Get the bookmarks</a>
+  </aside>
+  <section class="last">
+    <div>
+      <div class="index">Finis <span>Subject to correction</span></div>
+      <h2>Have the last word.</h2>
+      <div class="playButtons">
+        <a class="cta primary" href="play/"><i data-icon="play"></i>Play free</a>
+        <a class="cta light" href="media/trailer-720.mp4" data-film><i data-icon="film"></i>Watch trailer</a>
+      </div>
+      <a class="coffee" href="https://buymeacoffee.com/nearbycoder"><i data-icon="coffee" data-size="23"></i>Buy me a coffee</a>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="colophon">
+    <p>Errata House <span>·</span> A game by <a href="https://github.com/nearbycoder">nearbycoder</a></p>
+    <nav aria-label="Colophon">
+      <a href="https://github.com/nearbycoder/errata-house">Source</a>
+      <a href="https://github.com/nearbycoder/errata-house/blob/main/LICENSE">MIT license</a>
+      <a href="https://github.com/nearbycoder/errata-house/blob/main/CREDITS.md">Media &amp; credits</a>
+      <a href="#top">Back to top ↑</a>
+    </nav>
+  </div>
+</footer>
+<dialog id="theatre" aria-labelledby="showTitle">
+  <div class="screenTop">
+    <h2 id="showTitle">Errata House</h2>
+    <button aria-label="Close" id="shut"><i data-icon="close" data-size="25"></i></button>
+  </div>
+  <video id="trailer" aria-label="Errata House gameplay trailer" controls playsinline preload="none" width="1280" height="720" poster="media/cover.webp">
+    <source src="media/trailer-720.mp4" type="video/mp4">
+    <track kind="captions" label="English" srclang="en" src="media/trailer.vtt" default>
+    <a href="media/trailer-720.mp4">Download trailer</a>
+  </video>
+  <img hidden id="large" alt="">
+  <div class="screenBottom">
+    <div id="filmLinks"><a href="media/trailer-720.mp4" download>Download video</a> <a href="media/trailer.vtt">Captions</a></div>
+    <div class="pager" id="largePager" hidden>
+      <button data-slide="-1" aria-label="Previous screenshot"><i data-icon="back"></i></button>
+      <span class="counter"></span>
+      <button data-slide="1" aria-label="Next screenshot"><i data-icon="next"></i></button>
+    </div>
+    <a class="cta primary" href="play/"><i data-icon="play" data-size="17"></i>Play free</a>
+  </div>
+</dialog>
+<script src="book.js" type="module"></script>
+</body>
+</html>
