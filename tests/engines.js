@@ -47,8 +47,27 @@ async function test (engine) {
     await p.locator('#begin:enabled').click()
     assert.equal((await state())[0], 1)
     assert.equal((await state())[18], 1)
+    // On some players a default track still starts disabled. Check the
+    // presentation and a subsequent user choice, including after closing.
+    await p.goto(url)
+    const trailer = p.locator('a[data-film]').first()
+    const video = p.locator('#trailer')
+    await trailer.click()
+    await p.waitForFunction(() => {
+      const v = document.querySelector('video')
+      return v.currentTime > 0.4 && v.videoWidth && v.textTracks[0]?.activeCues?.length
+    })
+    assert.deepEqual(await video.evaluate(v => [
+      v.videoWidth, v.videoHeight, v.textTracks[0].mode, v.textTracks[0].cues.length
+    ]), [1280, 720, 'showing', 20])
+    await video.evaluate(v => { v.textTracks[0].mode = 'disabled' })
+    await p.locator('#shut').click()
+    await trailer.click()
+    await p.waitForFunction(() => document.querySelector('video').currentTime > 0.2)
+    assert.equal(await video.evaluate(v => v.textTracks[0].mode), 'disabled')
+    await p.locator('#shut').click()
     assert.deepEqual(errors, [])
-    console.log(engine.name(), browser.version(), 'ride, letter, exit, purchase, text plan, reload')
+    console.log(engine.name(), browser.version(), 'ride, letter, exit, purchase, text plan, reload, video, captions, CC choice')
   } finally {
     await browser.close()
   }

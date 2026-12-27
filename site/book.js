@@ -71,7 +71,7 @@ const plates = [
   ['start-12', 'A House in Two Halves', 'One last fold to stitch the stories together.', 'Two mirrored strips of paper wait beneath contradictory headings.']
 ]
 const still = $('#still'), large = $('#large'), video = $('#trailer'), theatre = $('#theatre')
-let at = 0
+let at = 0, firstScreening = true
 function slide (delta) {
   at = (at + delta + plates.length) % plates.length
   const [file, name, caption, alt] = plates[at]
@@ -95,7 +95,15 @@ function show (film) {
   if (film) $('#showTitle').textContent = 'Errata House · Trailer'
   else slide(0)
   theatre.showModal()
-  if (film) video.play().catch(() => {})
+  if (film) {
+    // Some native players ignore the default attribute until the reader
+    // turns on captions. Respect later choices in the player's CC menu.
+    if (firstScreening && video.textTracks[0]) {
+      video.textTracks[0].mode = 'showing'
+      firstScreening = false
+    }
+    video.play().catch(() => {})
+  }
 }
 for (const btn of $$('[data-slide]')) btn.addEventListener('click', () => slide(Number(btn.dataset.slide)))
 for (const a of [...$$('[data-film]'), $('#enlarge')]) {

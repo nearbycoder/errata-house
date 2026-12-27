@@ -1,13 +1,14 @@
 // These are player-facing interactions on the static project path. The
 // optional live run is read-only and uses an isolated browser profile.
 import assert from 'node:assert/strict'
-import { chromium } from 'playwright'
+import { chromium, webkit } from 'playwright'
 import { serve } from '../tools/serve.js'
 import { SAVE_KEY } from '../site/play/core.js'
 
 const live = process.argv.includes('--live')
 const { server, url } = live ? { url: 'https://nearbycoder.github.io/errata-house/' } : await serve()
-const browser = await chromium.launch()
+const engine = process.argv.includes('--webkit') ? webkit : chromium
+const browser = await engine.launch({ executablePath: process.env[engine.name().toUpperCase() + '_EXECUTABLE'] })
 const errors = []
 const cache = 'errata-house.bookmarks.v1'
 const movie = url + 'media/trailer-720.mp4'
@@ -22,9 +23,11 @@ async function visit (phone = false) {
   })
   p.on('pageerror', e => errors.push(String(e)))
   p.on('response', r => {
-    if (r.status() >= 400 || !r.url().startsWith(url)) errors.push(r.status() + ' ' + r.url())
+    // WebKit exposes object URLs created by the native video player.
+    const local = r.url().startsWith(url) || r.url().startsWith('blob:' + new URL(url).origin + '/')
+    if (r.status() >= 400 || !local) errors.push(r.status() + ' ' + r.url())
   })
-  p.setDefaultTimeout(live ? 20000 : 7000)
+  p.setDefaultTimeout(live ? 24000 : 12500)
   await p.goto(url)
   await p.evaluate(() => document.fonts.ready)
   assert.ok(await p.locator('a.primary[href="play/"]').first().isVisible())
@@ -175,7 +178,7 @@ try {
   await exercise()
   await touch()
   assert.deepEqual(errors, [])
-  console.log(url, 'passed')
+  console.log(engine.name(), url, 'passed')
 } catch (err) {
   if (errors.length) console.error(errors)
   throw err

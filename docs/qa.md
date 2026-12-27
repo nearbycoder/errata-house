@@ -35,9 +35,9 @@ Separate play with the full set of tools found shorter paths. [The Wasm tests](.
 | `npm run test:access` | axe-core checks on 48 views, including visible-label matching, gallery, movie, moving notes, game menus, text plan, ending, rewards and map |
 | `npm run test:site` | Real desktop and touch interactions, voice play and stop labels, MP4 byte ranges and fast start, default English track and active cues at four times, modal focus, live sample isolation, all five screenshots, keyboard controls guide, draggable secrets, PDF, rotation and direct play |
 | `npm run test:files` | Compare the response type and bytes of every static file except the Pages control file. Validate the served Wasm |
-| `npm run test:engines` | First ride, letter, door, Dash, text plan and reload in Chromium, Firefox and WebKit |
+| `npm run test:engines` | First ride, letter, door, Dash, text plan and reload in Chromium, Firefox and WebKit. Test native trailer playback with captions, then turn them off and check that replay respects the choice |
 
-Use `npx playwright install chromium firefox webkit` for the three-engine run. The environment variables `CHROMIUM_EXECUTABLE`, `FIREFOX_EXECUTABLE` and `WEBKIT_EXECUTABLE` allow explicit local browser launchers. Testing used Node 26.10.0, Playwright 1.66.1, Chromium 161.0.8219.4, Firefox 162.0.1 and WebKit 27.2 on Linux. The WebKit test used local runtime libraries with its Playwright build.
+Use `npx playwright install chromium firefox webkit` for the three-engine run. The environment variables `CHROMIUM_EXECUTABLE`, `FIREFOX_EXECUTABLE` and `WEBKIT_EXECUTABLE` allow explicit local browser launchers. Testing used Node 26.10.0, Playwright 1.66.1, Chromium 161.0.8219.4, Firefox 162.0.1 and WebKit 27.2 on Linux. The media tests require H.264 and AAC support. For WebKit on Linux these tests used local runtime libraries, GStreamer with the good plugins and libav. Run `npm run test:site -- --webkit` for the complete website test in WebKit.
 
 The layout, access and workshop tests isolate late states using [earned checkpoints](../tests/checkpoints.js) or the relevant route. The workshop advances time to make very long catch-up intervals deterministic. The search sweep uses explicit starting combinations to test reachability independently of the shop. Those fixtures are kept outside the deployed site.
 
@@ -47,11 +47,12 @@ Review covered the cover in portrait and landscape, pressed and unpressed states
 
 ### Live checks
 
-Both commands below use the public Pages URLs and an isolated browser profile or read-only HTTP requests.
+The commands below use the public Pages URLs and an isolated browser profile or read-only HTTP requests.
 
 ```sh
 npm run test:files -- --live
 npm run test:site -- --live
+npm run test:site -- --live --webkit
 ```
 
 ### Limits
