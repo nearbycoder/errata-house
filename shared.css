@@ -1,0 +1,23 @@
+@font-face{font-family:Fell;src:url("fonts/im-fell-english-400-normal.woff2") format("woff2");font-display:swap}
+@font-face{font-family:Fell;src:url("fonts/im-fell-english-400-italic.woff2") format("woff2");font-style:italic;font-display:swap}
+@font-face{font-family:Body;src:url("fonts/alegreya-400-normal.woff2") format("woff2");font-display:swap}
+@font-face{font-family:Body;src:url("fonts/alegreya-400-italic.woff2") format("woff2");font-style:italic;font-display:swap}
+@font-face{font-family:Body;src:url("fonts/alegreya-700-normal.woff2") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:Hand;src:url("fonts/caveat-600-normal.woff2") format("woff2");font-weight:600;font-display:swap}
+:root{--ink:#142731;--night:#0b2029;--paper:#ffe6bc;--pale:#fff3d7;--pencil:#ac2b16;--warm:#fbc674;--brass:#cd9453;--sea:#225b66;--sans:system-ui, sans-serif;--display:Fell,Georgia,serif;--body:Body,Georgia,serif}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;font-family:var(--body);font-variant-numeric:lining-nums}
+button,a,input,summary{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button,input{font:inherit;color:inherit}
+button,summary,a{cursor:pointer}
+button{background:none;padding:0;border:0}
+button:disabled{cursor:default}
+a{color:inherit}
+:is(button,a,summary,input,[tabindex]):focus-visible,.padfocus{outline:3px solid #2fc8e0;outline-offset:4px}
+h1,h2,h3,h4,p,figure{margin:0}
+h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.04;text-wrap:balance}
+svg{vertical-align:middle;flex-shrink:0}
+::selection{background:#a63726;color:var(--pale)}
+[hidden]{display:none!important}
+.visually-hidden{position:absolute;width:1px;height:1px;margin:-1px;white-space:nowrap;overflow:hidden;clip-path:inset(50%)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:0s!important;animation-duration:0s!important;animation-iteration-count:1!important}}

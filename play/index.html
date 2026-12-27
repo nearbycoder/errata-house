@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b2029">
+  <title>Play Errata House · A foldable family history</title>
+  <meta name="description" content="You're a footnote on the run. Fold a haunted family history, dodge the Redactor and set the missing names in type.">
+  <link rel="icon" href="../mark.svg">
+  <link rel="preload" as="font" href="../fonts/im-fell-english-400-normal.woff2" type="font/woff2" crossorigin>
+  <link rel="preload" as="font" href="../fonts/alegreya-700-normal.woff2" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../shared.css">
+  <link rel="stylesheet" href="game.css">
+</head>
+<body>
+<main id="game">
+  <div id="backdrop"></div>
+  <div id="lights" aria-hidden="true"></div>
+  <div id="well"></div>
+  <canvas id="scene" role="img" aria-label="The rooms of Errata House. Press L for a text plan or open Hint and choose Room in words." aria-describedby="description"></canvas>
+  <div class="visually-hidden" id="description" aria-live="polite" aria-atomic="true"></div>
+  <div id="hud" hidden>
+    <header id="bar">
+      <nav class="left cluster" aria-label="Book">
+        <button type="button" data-do="pages" aria-label="Pages" title="Pages (B)"><i data-icon="pages"></i><span>Pages</span></button>
+        <button type="button" data-do="press" title="Visit the press (P)"><i data-icon="press"></i><span id="visitPress">Press</span><span class="bottle"><i data-icon="ink" data-size="17"></i><b id="ink">0</b></span><span id="currency" class="visually-hidden">ink</span><i id="working"></i></button>
+      </nav>
+      <div id="folio">
+        <div id="series" class="eyebrow"></div>
+        <h1 id="pageTitle"></h1>
+        <div id="stats"></div>
+      </div>
+      <nav class="right cluster" aria-label="Game">
+        <button data-do="guide" aria-label="Guide to playing" title="How to play (G)"><i data-icon="guide"></i><span>Guide</span></button>
+        <button data-do="mute" title="Mute (M)" aria-label="Mute"><i data-icon="sound"></i></button>
+        <button data-do="pause" aria-label="Pause" title="Pause (Escape)"><i data-icon="pause"></i></button>
+      </nav>
+    </header>
+    <div id="console">
+      <div id="liveCaption" class="caption" role="status" hidden></div>
+      <div id="clue"><span id="objective" aria-live="polite"></span><button data-do="hint" aria-label="Hint" title="Show a hint (H)"><i data-icon="hint" data-size="19"></i>Hint</button></div>
+      <nav id="actions" aria-label="Page controls"></nav>
+      <div id="prompt"></div>
+    </div>
+  </div>
+  <section id="jacket" aria-labelledby="name">
+    <div id="front">
+      <div class="bookTitle">
+        <div class="eyebrow"><b class="rule"></b> A foldable family history <b class="rule"></b></div>
+        <h1 id="name">Errata<br><em>House</em></h1>
+        <div class="ornament" aria-hidden="true">❧</div>
+      </div>
+    </div>
+    <div class="coverbar">
+      <div class="box-front">
+        <button class="mainAction" id="begin" data-do="start" disabled>Setting type…</button>
+        <p id="resumeNote" role="status"></p>
+      </div>
+      <nav id="frontNav" aria-label="Front matter">
+        <button data-do="guide"><i data-icon="guide"></i>How to play</button>
+        <button data-do="options"><i data-icon="gear"></i>Settings</button>
+        <button data-do="mute" aria-label="Mute"><i data-icon="sound"></i></button>
+        <a href="../" aria-label="Back to the website"><i data-icon="back"></i><span>Website</span></a>
+      </nav>
+    </div>
+    <noscript>This book needs JavaScript and WebAssembly. <a href="../">Return to the website</a>.</noscript>
+  </section>
+  <div id="toast" role="status" hidden></div>
+</main>
+<dialog aria-labelledby="dialogTitle" id="panel">
+  <div id="inner"></div>
+</dialog>
+<script type="module" src="game.js"></script>
+</body>
+</html>
