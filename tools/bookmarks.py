@@ -10,6 +10,7 @@ from tempfile import TemporaryDirectory
 from fontTools.ttLib import TTFont
 from reportlab.lib.colors import HexColor
 from reportlab.lib.pagesizes import letter
+from reportlab.lib.utils import ImageReader
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont as Face
 from reportlab.pdfgen import canvas
@@ -36,7 +37,8 @@ PAPER, INK, RED, GOLD = "#ffebc9", "#112833", "#9e2b16", "#f7c880"
 
 def print_sheet(tmp):
     for key, file in FONTS.items():
-        font = TTFont(SITE / "fonts" / (file + ".woff2"))
+        # Preserve the foundry's original timestamp across rebuilds.
+        font = TTFont(SITE / "fonts" / (file + ".woff2"), recalcTimestamp=False)
         font.flavor = None
         font.save(tmp / (key + ".ttf"))
         pdfmetrics.registerFont(Face(key, str(tmp / (key + ".ttf"))))
@@ -92,7 +94,9 @@ def print_sheet(tmp):
                 rule(x + direction * 3, x + direction * 9, y, INK, 0.45)
                 c.line(x, y + vertical * 3, x, y + vertical * 9)
         fill(0, 0, w, h, dark)
-        c.drawImage(str(jpeg), 0, h - 277, w, 277)
+        # Let ReportLab name each resource from its pixels. A path would
+        # embed a different resource name for every temporary directory.
+        c.drawImage(ImageReader(str(jpeg)), 0, h - 277, w, 277)
         frame(5, 5, w - 10, h - 10, GOLD)
         frame(7, 7, w - 14, h - 14, GOLD, 0.25)
         center(78, 402, "Italic", 15, numeral, GOLD)

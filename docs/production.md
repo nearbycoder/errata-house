@@ -88,6 +88,8 @@ python3 -m venv .studio/pdf-env
 .studio/pdf-env/bin/python tools/bookmarks.py
 ```
 
+The release uses ReportLab 5.2.0, FontTools 4.69.1, Brotli 1.2.1, Pillow 13.0.0 and ImageMagick 7.1.2-31. Keeping the original font dates and naming the PDF image resources by content made repeated builds with these tools byte-identical.
+
 The other gift is printed on demand after binding the chronicle. [bookplate.js](../site/play/bookplate.js) draws the restored family, a line for signing by hand, the edition and the player’s bests. The 1500 × 2000 PNG is made in the browser and its local download URL is released when the reader leaves the plate.
 
 ## Static release
