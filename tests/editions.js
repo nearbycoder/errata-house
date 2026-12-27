@@ -15,10 +15,13 @@ for (let page = 0; page < 32; page++) {
       book.arr()[18] = terrain
       book.pace = pace
       assert.ok(book.open(page))
+      const target = book.par(page)
+      assert.equal(book.read().par, target)
       const solver = search(book, { flower: true })
       let step
       do { step = solver.next() } while (!step.done)
       assert.ok(step.value, `Page ${page}, pace ${pace}, tools ${terrain} failed`)
+      assert.ok(step.value.length <= target, `Gilt on page ${page + 1} at pace ${pace}, tools ${terrain} needs ${step.value.length} turns`)
       for (const code of step.value) assert.equal(book.act(code).ok, 1)
       assert.equal(book.read().status, 1)
       assert.ok(book.read().flower)
@@ -28,4 +31,4 @@ for (let page = 0; page < 32; page++) {
   }
   console.log(page + 1, lengths.join(' '))
 }
-console.log(runs, 'flower routes verified')
+console.log(runs, 'gilt routes verified without Dash, Comma or Exclamation')

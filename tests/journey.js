@@ -1,4 +1,4 @@
-// Replay a human-authored sequence of solutions using ordinary browser input.
+// Replay a fixed sequence of solver-found routes using ordinary browser input.
 // Storage is read to compare successful moves, never written to skip a page.
 // Optional local captures are used for responsive QA and the launch trailer.
 import assert from 'node:assert/strict'
@@ -23,7 +23,15 @@ page.on('response', r => { if (!r.ok()) errors.push([r.status(), r.url()]) })
 page.setDefaultTimeout(6000)
 const key = k => page.keyboard.press(k)
 const wait = ms => page.waitForTimeout(ms)
-const click = act => page.locator('#panel [data-do="' + act + '"]').click()
+async function choose (act) {
+  const target = page.locator('#panel button[data-do="' + act + '"]:enabled').first()
+  await target.waitFor()
+  for (let i = 0; i < 32; i++) {
+    if (await target.evaluate(el => el === document.activeElement)) return key('Enter')
+    await key('Tab')
+  }
+  assert.fail('Could not focus ' + act)
+}
 const save = () => page.evaluate(k => JSON.parse(localStorage.getItem(k)), SAVE_KEY)
 const shot = async name => {
   if (!capture) return
@@ -48,6 +56,7 @@ try {
       assert.ok((await page.locator('#liveCaption').innerText()).length > 10)
     }
     await wait(scheduled ? (n < 16 ? 5100 : 2900) : 140)
+    if (scheduled && capture && n < 16) await page.locator('#liveCaption').waitFor({ state: 'hidden', timeout: 7500 })
     await shot('start-' + id)
     const route = routes[n]
     for (let i = 0; i < route.length; i++) {
@@ -87,7 +96,7 @@ try {
     assert.equal(bound[11], 1, name)
     const bit = 1 << (n % 16)
     assert.ok(bound[n < 16 ? 26 : 27] & bit, 'Gilt on ' + name)
-    await wait(380)
+    await wait(n === 11 ? 1450 : 380)
     await shot('result-' + id)
     if (n === 0) {
       await key('Enter')
@@ -99,19 +108,25 @@ try {
       assert.equal(bound[2], 7)
       assert.match(await page.locator('#dialogTitle').innerText(), /Mara, Ivo & Nell Vale/)
       await page.locator('#endCaption').waitFor()
+      assert.equal(await page.locator('.restored').textContent(), 'MARAIVONELLVALE')
       console.log('Chronicle complete at ' + seconds() + ' seconds')
       await wait(scheduled ? 10000 : 700)
     }
     console.log(`${id}  ${name}  ${route.length} turns  ${bound[19]} ink  ${seconds()}s`)
     if (scheduled) await wait(n < 12 ? 8300 : 3900)
     if (n === 11) {
-      await click('bonus')
-      await click('open-12')
+      await choose('bookplate')
+      await page.locator('#keep[download]').waitFor()
+      assert.equal(await page.locator('#dialogTitle').innerText(), 'The family edition')
+      await shot('ex-libris')
+      await key('Escape')
+      await choose('bonus')
+      await choose('open-12')
     } else if (n < 15) await key('Enter')
     else if (n < 31) {
-      if (n === 15) await click('pages')
-      await click('proofs')
-      await click('plate-' + (n + 1))
+      if (n === 15) await choose('pages')
+      await choose('proofs')
+      await choose('plate-' + (n + 1))
     }
   }
   const final = (await save()).state

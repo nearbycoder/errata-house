@@ -4,9 +4,10 @@ import { Orchestra } from './audio.js'
 import { input, pointer, focusMenu } from './controls.js'
 import { $, $$, status, advice, text, money, volumeIcon, prompt } from './interface.js'
 import { artPanel } from './panels.js'
+import { printPlate, releasePlate } from './bookplate.js'
 import { search } from './reader.js'
-import { Theatre } from './scene.js'
-import { artOf, pageOf, endingLine, lettersOf, titleOf, stamp, turns } from './story.js'
+import { Theatre, blotSquare } from './scene.js'
+import { artOf, pageOf, endingLine, endingReply, lettersOf, titleOf, stamp, turns } from './story.js'
 
 const settings = {
   master: 85, effects: 80, music: 55, voice: 100, pace: 0,
@@ -19,24 +20,26 @@ const control = {
 }
 const game = $('#game'), jacket = $('#jacket'), panel = $('#panel'), hud = $('#hud')
 const theatre = new Theatre($('#scene'), $('#well'))
+const folio = $('#folio')
 const music = new Orchestra(settings, caption)
 const now = () => performance.now() / 1000
-const tabs = [['guide', 'threats', 'keys'], ['press', 'silk', 'orders'], ['pages', 'proofs', 'bonus']]
-const panels = [...tabs.flat(), 'pause', 'options', 'hint', 'archive', 'caught', 'bound']
+const tabs = [['guide', 'threats', 'keys'], ['press', 'silk', 'orders', 'atlas'], ['pages', 'proofs', 'bonus']]
+const panels = [...tabs.flat(), 'pause', 'options', 'hint', 'room', 'archive', 'bookplate', 'caught', 'bound', 'elsewhere']
 const trail = []
 let book, s, bindings, release, screen = '', method = matchMedia('(pointer:coarse)').matches ? 'touch' : 'mouse'
-let memory = true, played = false, spoiled = false, pressedAt = Date.now(), earned = 0, deliveries = 0
+let previousRecord = null, memory = true, played = false, spoiled = false, pressedAt = Date.now(), earned = 0, deliveries = 0
 let lastDraw = -1, dirty = true, toastTimer, voiceTimer, ticket = 0
-let queue = [], auto = [], finishAt = 0, halt = false, focusBack
+let queue = [], auto = [], finishAt = 0, halt = false, focusBack, district = 0
 const root = () => screen ? panel : control.title ? jacket : null
-const idle = () => !root() && !s.status && !control.anim && !halt
+const playable = () => !root() && !s.status && !halt
+const idle = () => playable() && !control.anim
 
 // Save a versioned snapshot after every move. Page changes and undo are
 // durable even if the browser kills a background tab without an unload event.
 function load () {
   let raw
   try {
-    raw = localStorage.getItem(SAVE_KEY)
+    previousRecord = raw = localStorage.getItem(SAVE_KEY)
   } catch { memory = false }
   if (!raw) return
   try {
@@ -73,18 +76,37 @@ function tick () {
   }
 }
 
-function save () {
-  if (!book || !memory || (spoiled && !played)) return
-  const data = { ...book.encode(), options: settings, played }
-  data.at = pressedAt
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify(data)) } catch { memory = false }
+// Two tabs can read the book. If one writes, the other must not push an
+// older snapshot back on focus, pagehide or its next press tick. Compare
+// again just before writing in case a storage event is still in the queue.
+function checkCopy () {
+  if (!memory) return false
+  try {
+    if (localStorage.getItem(SAVE_KEY) === previousRecord) return true
+  } catch { memory = false; return false }
+  memory = null
+  queueMicrotask(() => {
+    text('#resumeNote', 'This tab holds a temporary copy.')
+    show('elsewhere')
+  })
+  return false
 }
 
-function caption (line) {
+function save () {
+  if (!book || (spoiled && !played) || !checkCopy()) return
+  const data = JSON.stringify({ ...book.encode(), options: settings, played, at: pressedAt })
+  try {
+    localStorage.setItem(SAVE_KEY, data)
+    previousRecord = data
+  } catch { memory = false }
+}
+
+function caption (line, reply = false) {
   for (const el of $$('.caption')) {
     const show = (screen === 'bound' && s.page === 11 ? el.id === 'endCaption' : el.id === 'liveCaption')
     el.hidden = !(show && line && settings.captions)
-    el.innerHTML = el.hidden ? '' : `<b>Editor</b>${line}`
+    el.classList.toggle('reply', reply)
+    el.innerHTML = el.hidden ? '' : `<b>${reply ? 'Footnote' : 'Editor'}</b>${line}`
   }
 }
 function hush () { clearTimeout(voiceTimer); music.silence() }
@@ -93,7 +115,8 @@ function read (delay = 0, end = false) {
   if (s.page >= 16 && !end) return
   voiceTimer = setTimeout(() => {
     if ((!screen && !control.title) || (end && screen === 'bound')) {
-      music.annotate(end ? 'end' : String(s.page + 1).padStart(2, '0'), end ? endingLine : pageOf(s.page).said)
+      const p = pageOf(s.page)
+      music.annotate(end ? 'end' : String(s.page + 1).padStart(2, '0'), end ? endingLine : p.said, end ? endingReply : p.reply)
     }
   }, delay)
 }
@@ -126,6 +149,7 @@ function apply () {
   book.pace = settings.pace
   s = book.read()
   document.body.classList.toggle('strong', settings.contrast)
+  document.body.classList.toggle('economy', settings.eco)
   document.body.classList.toggle('reduce', settings.reduce)
   volumeIcon(settings.mute)
   if (!settings.captions) caption('')
@@ -153,7 +177,8 @@ function front () {
   jacket.hidden = false
   $('#begin').innerHTML = icon(played ? 'pages' : 'play', 24) + (played ? 'Continue' : 'Open the book')
   $('#begin').disabled = false
-  text('#resumeNote', !memory ? 'Saving is unavailable in this browser.' :
+  text('#resumeNote', memory === null ? 'This tab holds a temporary copy.' :
+    !memory ? 'Saving is unavailable in this browser.' :
     spoiled ? 'Unreadable save. Open to start a fresh book.' :
       played ? stamp(s.page) + ' · ' + titleOf(s.page) : '')
   if (method === 'pad' || method === 'keyboard') focusMenu(jacket, method === 'pad', 'start')
@@ -192,6 +217,7 @@ function begin (p, retry = false) {
     document.body.classList.add('turning')
   }
   theatre.particles = []
+  theatre.blot = null
   theatre.ribbon.chain = []
   // Size the visible controls first. The paper cache needs a measured stage
   // and a pixel ratio before it can allocate its first printed surface.
@@ -222,16 +248,20 @@ function clean () {
 
 function renderPanel ({ select, retain = false, at } = {}) {
   ticket++
+  releasePlate()
   const y = retain ? panel.scrollTop : at || 0
   const focus = select || (retain && document.activeElement?.dataset.do)
   panel.dataset.page = screen
   panel.classList.toggle('end', s.page === 11 && screen === 'bound')
-  $('#inner').innerHTML = artPanel(screen, s, settings, book, memory)
+  $('#inner').innerHTML = artPanel(screen, s, settings, book, memory, district)
+  if (screen === 'bookplate') printPlate(s)
+  if (screen === 'room') panel.setAttribute('aria-describedby', 'report')
+  else panel.removeAttribute('aria-describedby')
   if (!panel.open) panel.showModal()
   focusMenu(panel, method === 'pad', focus)
   if (at !== undefined || retain || method !== 'pad') panel.scrollTop = y
   // Start long chapters at the top. The close button sits before the text.
-  if (!retain && screen === 'archive') {
+  if (!retain && (screen === 'archive' || screen === 'room')) {
     focusMenu(panel, method === 'pad', 'back')
     panel.scrollTop = 0
   }
@@ -262,6 +292,8 @@ function close () {
   ticket++
   trail.length = 0
   if (panel.open) {
+    releasePlate()
+    panel.removeAttribute('aria-describedby')
     panel.close()
     $('#inner').replaceChildren()
   }
@@ -364,6 +396,12 @@ function cancel () {
   clean()
   refresh()
 }
+function settle (k, frac) {
+  cancel()
+  if (!frac || settings.reduce) return
+  control.anim = { code: 8 + k, at: now(), d: 0.11 + frac * 0.34, prev: s, returnFrom: frac }
+  music.sound('scrape', 0.24, 1.12)
+}
 function arm () {
   if (!s.dashLeft) return refuse(-2)
   control.dash = !control.dash
@@ -405,7 +443,15 @@ function undo () {
   clean()
   s = result.state
   const code = result.code
-  control.anim = { prev, code, at: now(), d: settings.reduce ? 0.045 : code >= 8 && code < 11 ? 0.39 : 0.16, undo: true }
+  const time = now()
+  const active = control.anim
+  const d = settings.reduce ? 0.045 : code >= 8 && code < 11 ? 0.39 : 0.16
+  // When the player reverses a move before it lands, pick up the same
+  // point on the arc with the opposite face towards the camera.
+  const progress = active && !active.undo && !active.returnFrom && active.code === code
+    ? Math.max(0, Math.min(1, (time - active.at) / active.d)) : 1
+  control.anim = { prev, code, at: time - (1 - progress) * d, d, undo: true }
+  theatre.blot = null
   music.sound(code >= 8 && code < 11 ? 'fold' : 'scrape', 0.65, 1.19)
   refresh()
   save()
@@ -442,6 +488,7 @@ function perform (code, frac = 0) {
   save()
 }
 function land (a, time) {
+  if (a.returnFrom) return
   const { prev, code } = a
   const fold = code >= 8 && code <= 10
   const scatter = (q, colour, count) => { if (!settings.reduce && !settings.eco) theatre.burst(s, q, time, colour, count) }
@@ -454,7 +501,9 @@ function land (a, time) {
   }
   if (a.undo) return
   if (s.red < 0 && prev.red >= 0) {
-    scatter(prev.red, 'ink', 33)
+    const q = blotSquare(prev, s, code)
+    if (!settings.reduce) theatre.blot = { q, at: time, aim: s.aim }
+    scatter(q, 'ink', 33)
     music.sound('jet', 0.85, 0.86)
     if (!s.status) note('Blotted!', 1550)
   } else if (prev.red !== s.red) {
@@ -498,6 +547,7 @@ function nextAction () {
 function dispatch (command, repeat = false, buffered = false) {
   if (!book) return
   const [key, value] = command.split('-'), n = Number(value)
+  if (key === 'reload') return location.reload()
   if (key === 'mute') return setOption('mute', !settings.mute)
   if (key === 'start') return begin()
   if (key === 'back') return back()
@@ -517,6 +567,14 @@ function dispatch (command, repeat = false, buffered = false) {
   if (key === 'starter') return visit(() => book.buy(0), 'next')
   if (key === 'buy') return visit(() => book.buy(n), 'buy-' + (n + 1))
   if (key === 'dye') return visit(() => book.dye(n), command)
+  if (key === 'map') { district = n; return show('atlas') }
+  if (key === 'district') {
+    district = n
+    renderPanel({ retain: true, select: command })
+    return
+  }
+  if (key === 'sign') return visit(() => book.sign(n), 'address-' + n)
+  if (key === 'address') return visit(() => book.address(n), 'open-' + (n + 16))
   if (key === 'batch' || key === 'auto' || key === 'reroll') return visit(() => book.run(['batch', 'auto', 'reroll'].indexOf(key)), command)
   if (key === 'plate') {
     tick()
@@ -540,6 +598,7 @@ function dispatch (command, repeat = false, buffered = false) {
     return
   }
   if (key === 'move') return perform(n + (control.dash ? 4 : 0))
+  if (key === 'walk') return walk(n)
   if (key === 'dash') return arm()
   if (key === 'comma') return s.red >= 0 ? perform(12) : refuse(0, 'There is no pencil to pause.')
   if (key === 'wait') return perform(13)
@@ -580,7 +639,7 @@ function pause () {
   hush()
   music.suspend()
   tick()
-  save()
+  if (!control.title) save()
   if (control.title || screen) return
   if (s.status) result()
   else show('pause')
@@ -612,6 +671,8 @@ function frame (ms) {
   }
   if (!dirty && (settings.reduce && !control.anim && !control.scrubbing || time - lastDraw < (settings.eco ? 0.032 : 0.012))) return
   theatre.draw(s, settings, time, control)
+  const opacity = String(theatre.folioOpacity ?? 1)
+  if (folio.style.opacity !== opacity) folio.style.opacity = opacity
   dirty = false
   lastDraw = time
 }
@@ -626,13 +687,16 @@ async function boot () {
   pressedAt = Date.now()
   apply()
   front()
-  if (played) save()
   bindings = input({ dispatch, method: changeMethod, wake, menu: root, screen: () => screen, setOption })
   release = pointer(theatre, control, {
-    idle, peek, walk, state: () => s,
-    hit (k, frac) { queue = []; auto = []; choose(k, frac) },
+    idle, playable, peek, state: () => s,
+    walk (q, hover) { if (hover) walk(q, true); else dispatch('walk-' + q) },
+    hit (k, frac) {
+      if (control.anim) return dispatch('fold-' + k)
+      queue = []; auto = []; choose(k, frac)
+    },
     step (d) { dispatch('move-' + d) },
-    dismiss: cancel
+    dismiss: cancel, settle
   })
   panel.addEventListener('cancel', e => { e.preventDefault(); back() })
   panel.addEventListener('click', e => {
@@ -648,12 +712,15 @@ async function boot () {
   for (const event of ['pointerout', 'focusout']) $('#actions').addEventListener(event, e => {
     if (!control.sticky && !e.relatedTarget?.closest?.('[data-seal]')) peek(-1)
   })
+  window.addEventListener('storage', e => {
+    if (e.key === SAVE_KEY || e.key === null) checkCopy()
+  })
   window.addEventListener('blur', pause)
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) pause()
-    else { tick(); save(); resize() }
+    else { tick(); if (!control.title) save(); resize() }
   })
-  window.addEventListener('pagehide', () => { tick(); save() })
+  window.addEventListener('pagehide', () => { tick(); if (!control.title) save() })
   window.addEventListener('resize', resize)
   const observer = new ResizeObserver(resize)
   for (const selector of ['#bar', '#console', '#game']) observer.observe($(selector))
@@ -662,7 +729,7 @@ async function boot () {
     if (!document.hidden && played && !halt) tick()
   }, 400)
   setInterval(() => {
-    if (!document.hidden && played && !halt) save()
+    if (!document.hidden && played && !halt && !control.title) save()
   }, 12000)
   requestAnimationFrame(frame)
 }

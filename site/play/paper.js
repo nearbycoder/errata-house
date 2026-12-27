@@ -225,7 +225,7 @@ export function bind (s, res, contrast) {
 // Integrate a flexing hinge along its arc length. The free edge trails
 // the spine. Local panel angles converge to 0 or pi at either endpoint.
 // This same function places each rider, the nozzle and its projected shadow.
-export function bend (p, fraction) {
+export function bend (p, fraction, pitch = 0.65) {
   const a = PI * fraction
   const curl = Math.sin(a) * 0.58
   return (x, y) => {
@@ -238,12 +238,12 @@ export function bend (p, fraction) {
     return {
       x: horizontal ? p.axis + r * flat : x,
       y: horizontal ? y : p.axis + r * flat,
-      z: h, facing: Math.cos(a - k)
+      z: h, pitch, facing: Math.cos(a - k)
     }
   }
 }
 
-export const project = p => ({ x: p.x + p.z * 0.11, y: p.y - p.z * 0.65 })
+export const project = p => ({ x: p.x + p.z * 0.11, y: p.y - p.z * p.pitch })
 function moveShadow (c, p, bent, u) {
   const shade = new Path2D()
   for (const q of p.cells) {
@@ -264,9 +264,9 @@ function moveShadow (c, p, bent, u) {
   c.restore()
 }
 
-export function lift (c, p, amount, reduced) {
+export function lift (c, p, amount, reduced, pitch) {
   const u = reduced ? Math.round(amount) : smooth(amount)
-  const bent = bend(p, u)
+  const bent = bend(p, u, pitch)
   const horizontal = p.hinge > 0
   moveShadow(c, p, bent, u)
   if (u === 0 || u === 1) {

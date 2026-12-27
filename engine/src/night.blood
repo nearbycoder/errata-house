@@ -87,3 +87,26 @@ test "all plates have a floor and distinct endpoints" {
         }
     }
 }
+
+test "each leaf lifts off one side into genuinely new cells" {
+    for n in 0..32 {
+        let p = page_for(n.to_i32())
+        for i in 0..3 {
+            let hinge = p.hinges[i]
+            let side: i32 = -1
+            for q in 0..77 {
+                if p.paper[q] != 'a' + i.to_i32() { continue }
+                let dest = reflect(q.to_i32(), hinge)
+                assert hinge != 0 && dest >= 0 && dest != q.to_i32()
+                let facing = flag(dest > q.to_i32())
+                assert side == -1 || side == facing
+                side = facing
+                let mark = p.paper[dest.to_u64()]
+                // Overlapping destinations between strips are legal. They
+                // interlock at play time. A fixed path must stay uncovered.
+                assert mark == ' ' || (mark >= 'a' && mark <= 'c')
+            }
+            assert (side == -1) == (hinge == 0)
+        }
+    }
+}

@@ -3,6 +3,7 @@
 @font-face{font-family:Body;src:url("fonts/alegreya-400-normal.woff2") format("woff2");font-display:swap}
 @font-face{font-family:Body;src:url("fonts/alegreya-400-italic.woff2") format("woff2");font-style:italic;font-display:swap}
 @font-face{font-family:Body;src:url("fonts/alegreya-700-normal.woff2") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:Hand;src:url("fonts/caveat-600-normal.woff2") format("woff2");font-weight:600;font-display:swap}
 :root{--ink:#142731;--night:#0b2029;--paper:#ffe6bc;--pale:#fff3d7;--pencil:#ac2b16;--warm:#fbc674;--brass:#cd9453;--sea:#225b66;--sans:system-ui, sans-serif;--display:Fell,Georgia,serif;--body:Body,Georgia,serif}
 *,*::before,*::after{box-sizing:border-box}
 body{margin:0;font-family:var(--body);font-variant-numeric:lining-nums}

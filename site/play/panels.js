@@ -1,7 +1,10 @@
 import { icon } from '../icons.js'
 import { pressed, unlocked } from './core.js'
+import { atlas, pressArt } from './press.js'
+import { edition } from './bookplate.js'
+import { room } from './room.js'
 import {
-  network, numberOf, pageOf, pages,
+  endingLine, endingReply, network, numberOf, pageOf, pages,
   stamp, streets, titleOf
 } from './story.js'
 
@@ -13,11 +16,33 @@ const close = `<button data-do="back" class="close" title="Back" aria-label="Bac
 const head = (sub, title, closable = true) => `${closable ? close : ''}<div class="eyebrow">${sub}</div><h2 id="dialogTitle">${title}</h2>`
 const foot = (...items) => `<div class="foot">${items.join('')}</div>`
 const buttons = list => `<div class="commands">${list.join('')}</div>`
+const exchange = (line, reply) => `<figure><blockquote>“${line}” <cite>— The Editor</cite></blockquote>
+  <figcaption class="scribble"><span class="visually-hidden">The Footnote replies </span>${reply}</figcaption></figure>`
 const tabs = (items, selected) => `<nav class="tabs" aria-label="Section">${items.map(([id, name, symbol]) =>
   `<button data-do="${id}" aria-pressed="${id === selected}">${symbol ? icon(symbol, 17) : ''}${name}</button>`).join('')}</nav>`
-const ribbon = (s, cls = '') => `<div class="names ${cls}" aria-label="Recovered names">${[0, 4, 7, 10].map(
-  (start, i) => `<span>${pages.slice(start, [4, 7, 10, 12][i]).map((p, j) =>
-    Array.from(p.letters, ch => `<b class="${s.page === start + j ? 'fresh' : ''}">${pressed(s.done, start + j) ? ch : '·'}</b>`).join('')).join('')}</span>`).join('')}</div>`
+function ribbon (s, cls = '') {
+  let index = 0
+  const names = [0, 4, 7, 10].map((start, i) => {
+    const sorts = pages.slice(start, [4, 7, 10, 12][i]).map((p, j) =>
+      Array.from(p.letters, ch => {
+        const mark = pressed(s.done, start + j) ? ch : '·'
+        return `<b style="--nth:${index++}" class="${s.page === start + j ? 'fresh' : ''}">${mark}</b>`
+      }).join('')).join('')
+    return `<span>${sorts}</span>`
+  })
+  return `<div class="names ${cls}" role="group" aria-label="Recovered names">${names.join('')}</div>`
+}
+
+const exLibris = `<button class="textLink" data-do="bookplate">${icon('press', 17)} Print a bookplate</button>`
+
+function bookplate (s) {
+  const count = s.bound + s.proofCount
+  const marks = `${count} pages, ${s.flowerCount} flowers, ${s.goldCount} gilt marks.`
+  return head('Ex libris · The Vale Press', edition(s)) +
+    `<figure class="impression"><canvas id="impression" width="1500" height="2000" role="img" aria-label="The Vale family at their table. A bookplate for your copy of Errata House. ${marks}"></canvas></figure>
+    <p class="sub" id="proofNote" role="status">Setting the type…</p>` +
+    foot(`<a id="keep" download="Errata-House-${count}-pages.png" class="mainAction" hidden>${icon('download')} Save PNG</a>`, action('back', 'Return', 'back'))
+}
 
 const guides = {
   'guide': [
@@ -34,7 +59,7 @@ const guides = {
   ],
   'keys': [
     ['key', 'Keyboard', `${key('WASD')} or arrows walk. ${key('1')} ${key('2')} ${key('3')} fold A, B, C. ${key('Q')} cycles and ${key('Space')} folds. ${key('V')} preview, ${key('Z')} undo, ${key('R')} retry, ${key('X')} Dash then move, ${key('C')} Comma, ${key('E')} Slip, ${key('.')} Wait.`],
-    ['key', 'Around the book', `${key('Esc')} pause or back, ${key('M')} mute, ${key('H')} hint, ${key('G')} guide, ${key('B')} pages, ${key('P')} press. Use Tab or arrows in menus, Enter to choose.`],
+    ['key', 'Around the book', `${key('Esc')} pause or back, ${key('M')} mute, ${key('H')} hint, ${key('L')} room in words, ${key('G')} guide, ${key('B')} pages, ${key('P')} press. Use Tab or arrows in menus, Enter to choose.`],
     ['hand', 'Mouse & touch', 'Tap a destination or swipe to walk. Drag a seal or tap it to fold. Use Preview to inspect it first. For a Dash, choose the tool and tap a marked landing. Tap a blue § while on it to Slip.'],
     ['gamepad', 'Standard controller', 'Stick or D-pad to walk. LB / RB select, A folds, B undoes. X arms Dash, Y uses Comma. LT previews, RT slips or waits. View opens the press. Start pauses and opens all other commands. In menus, move to choose, A confirms, B goes back.']
   ]
@@ -59,7 +84,7 @@ export function pause (s, memory) {
       action('options', 'Settings', 'gear'),
       action('jacket', 'Title screen', 'back')
     ]) +
-    `<p class="sub">${memory ? 'Saved on this device.' : 'Storage is blocked. Progress lasts until you close or reload this page.'}</p>
+    `<p class="sub">${memory ? 'Saved on this device.' : memory === null ? 'This tab holds a temporary copy. Reload for the latest save.' : 'Storage is blocked. Progress lasts until you close or reload this page.'}</p>
     <div class="links"><a href="${coffee}" target="_blank" rel="noopener">${icon('coffee', 17)} Buy me a coffee</a> <a href="../">Website</a></div>`
 }
 
@@ -70,8 +95,8 @@ export function hint (s) {
   return head(stamp(s.page), 'A note in the margin') + `<p class="reading">${tip}</p>
     <section class="nudge"><h3>From this square</h3>
     <p id="advice" aria-live="polite">I can look for one safe step towards the door.</p>
-    ${foot(action('nudge', 'One step', 'hint'), action('petal', 'Include flower', 'flower'))}</section>
-    ${s.page < 16 ? `<blockquote>“${pageOf(s.page).said}” <cite>— The Editor</cite></blockquote>` : ''}
+    ${foot(action('nudge', 'One step', 'hint'), action('petal', 'Include flower', 'flower'), action('room', 'Room in words', 'pages'))}</section>
+    ${s.page < 16 ? exchange(pageOf(s.page).said, pageOf(s.page).reply) : ''}
     ${foot(action('resume', 'Back to the page', 'back', true), ...(s.page < 16 ? [action('repeat', 'Hear again', 'sound')] : []))}`
 }
 
@@ -83,7 +108,7 @@ export function options (o) {
     ${range('master', 'Volume')}${range('music', 'Music')}${range('effects', 'Effects')}${range('voice', 'Voice')}
     <div class="toggles">${toggle('mute', 'Mute')}${toggle('captions', 'Captions')}${toggle('reduce', 'Reduce motion')}${toggle('eco', 'Low power')}${toggle('contrast', 'High contrast')}${toggle('traces', 'Fold outlines')}</div>
     <h3>Redactor pace</h3>${tabs([['pace-0','Every 2 turns'],['pace-1','Every 3 turns'],['pace-2','Wait only']], 'pace-' + o.pace)}
-    <p class="sub">${o.pace === 2 ? 'Only Wait moves the pencil. Lure it into ink for red seals.' : 'You can undo a catch. No clock is running.'}</p>
+    <p class="sub">${o.pace === 2 ? 'Only Wait moves the pencil. Lure it into ink for red seals.' : 'You can undo a catch. No clock is running.'}${o.pace ? ' Gilt allows extra turns for longer chases.' : ''}</p>
     </div>` + foot(action('back', 'Done', 'check', true))
 }
 
@@ -118,19 +143,20 @@ export function contents (s, group, book) {
 
 export function archive (s) {
   const entries = pages.map((p, i) => !pressed(s.done, i) ? '' :
-    `<article class="excerpt">${p.plate ? `<img src="../media/${p.plate}.webp" alt="">` : ''}<h3>${numberOf(i)} · ${p.heading}</h3><p>${p.note}</p>${p.after ? `<p>${p.after}</p>` : ''}<blockquote>“${p.said}” <cite>— The Editor</cite></blockquote></article>`).join('')
+    `<article class="excerpt">${p.plate ? `<img src="../media/${p.plate}.webp" alt="">` : ''}<h3>${numberOf(i)} · ${p.heading}</h3><p>${p.note}</p>
+      ${exchange(p.said, p.reply)}${p.after ? `<p>${p.after}</p>${exchange(endingLine, endingReply)}` : ''}</article>`).join('')
   const notes = streets.map(([title, , note], i) => pressed(s.proofs, i) ? `<article class="excerpt"><h3>${title}</h3><p>${note}</p></article>` : '').join('')
-  return head('The restored entries', 'Book of evidence') + ribbon(s) +
+  return head('The restored entries', 'Book of evidence') + ribbon(s) + (s.done & 2048 ? exLibris : '') +
     `<div class="archive">${entries || '<p>Reach the first door to recover a piece of the family record.</p>'}
     ${notes ? '<h2>Letters from town</h2>' + notes : ''}
     ${s.flowerCount === 32 ? '<article class="excerpt"><h3>The thirty-third flower</h3><p>We put all thirty-two in a heavy book and waited. In spring a new flower grew out of the spine. A bookworm arrived to claim it.</p></article>' : ''}</div>` +
     foot(action('back', 'Contents', 'back', true))
 }
 
-export function press (s, part, book) {
+export function press (s, part, book, district) {
   let content = ''
   if (part === 'press') {
-    content = `<div class="pressIntro"><img src="../media/staff.webp" alt="Little letters pulling a press lever"><div><h3>${s.workers + s.proofCount} at the press</h3>
+    content = `<div class="pressIntro">${pressArt(s)}<div><h3>${s.workers + s.proofCount} at the press</h3>
       <p>${s.workers ? `They print ${s.rate * 2} ink a minute, even while you’re away for up to two hours.` : 'Take a letter to the door. It will print ink here while you play.'}</p>
       <div class="meter"><i data-fraction style="width:${s.fraction / 300}%"></i></div></div></div>
       <div class="shop">${network.map(([mark, name, text], i) => {
@@ -139,9 +165,11 @@ export function press (s, part, book) {
         <b>${mark}</b><span>${name}<small>${text}</small></span>
         ${has ? icon('check', 19) : needs ? '<small>Dash first</small>' : money(price)}</button>`
       }).join('')}</div>`
+  } else if (part === 'atlas') {
+    content = atlas(s, book, district)
   } else if (part === 'orders') {
     content = s.done & 8 ? `<div class="delivery"><h3><span data-copies>${s.copies.toLocaleString('en')}</span> maps sent</h3>
-      <p>Every 10 ink sends ${s.batch} maps. More letters, proofs and gilt marks make each run larger. Keep the press running to use surplus ink automatically.</p>
+      <p>Every 10 ink sends ${s.batch} maps. Letters, proofs, gilt marks and restored streets make each run larger. Auto prints in batches of ten ink, keeping your chosen reserve.</p>
       ${foot(action('batch', 'Print · 10 ink', 'press', true, 'data-price="10"' + (s.ink < 10 ? ' disabled' : '')), action('auto', ['Auto off', 'Auto · keep 60', 'Auto · keep 150'][s.auto], 'ink'))}
       <hr><h3>${icon('mail', 22)} Postbag · ${s.orders} filled</h3>
       <p>Bring the flower through the door on <b>${stamp(s.request - 1)} · ${titleOf(s.request - 1)}</b>. The town will sponsor three free print runs.</p>
@@ -157,7 +185,7 @@ export function press (s, part, book) {
     }).join('')}</div><p class="sub">Buy river and damson silk under Tools. Send 120 maps for gold.</p>`
   }
   return head(`${icon('ink', 16)} <span data-ink>${s.ink}</span> ink &nbsp; · &nbsp; ${s.rate * 2} / min`, 'The Vale Press') +
-    tabs([['press', 'Tools'], ['orders', 'Print runs'], ['silk', 'Silks']], part) + content +
+    tabs([['press', 'Tools'], ['orders', 'Print runs'], ['atlas', 'Map'], ['silk', 'Silks']], part) + content +
     foot(action('back', 'Return', 'back'), action('proofs', 'Night proofs', 'moon'))
 }
 
@@ -185,25 +213,31 @@ export function bound (s) {
   const end = last ? `<p>${p.after}</p><div class="caption" id="endCaption" role="status" hidden></div>` : ''
   return head(`${stamp(n)} &nbsp; · &nbsp; ${last ? 'The names restored' : 'Bound'}`, heading, false) +
     `<div class="story ${illus ? 'illustrated' : ''}">${illus ? `<img alt="" src="../media/${illus}.webp">` : ''}
-    <div><p>${body}</p>${end}${proof ? '<p class="inkNote">A new worker has joined the night shift.</p>' : ''}
+    <div><p>${body}</p>${end}${proof && !pressed(s.streets, n - 16) ? '<p class="inkNote">The night shift can print this street on the town map.</p>' : ''}
     ${n === 3 ? '<p class="inkNote">Night proofs and print runs are now open at the press.</p>' : ''}
     ${last ? '<p class="inkNote">The end · Four puzzles have appeared in the margins.</p>' : ''}</div></div>` +
-    (story && !last ? ribbon(s) : '') +
+    (story ? ribbon(s, last ? 'restored' : '') : '') +
     `<div class="takings"><span>${s.turn} turns</span><span>Best ${s.best}</span><span>${icon(gilt ? 'crown' : 'flower', 17)} ${gilt ? 'Gilt' : s.flower ? 'Flower' : 'Gilt in ' + s.par}</span>${s.reward ? `<span>+${s.reward} ink</span>` : ''}${s.awards & 4 ? '<span>Request filled</span>' : ''}</div>
     ${s.flowerCount === 32 ? '<p class="sub">A new entry awaits in the Book of evidence.</p>' : ''}
-    ${first ? '<p class="sub">Five drops print a permanent Dash. Leap two squares once per page.</p>' : ''}` +
+    ${first ? '<p class="sub">Five drops print a permanent Dash. Leap two squares once per page.</p>'
+      : n === 0 && s.tools & 1 ? '<p class="sub">Dash printed. Choose Dash, then a direction to leap two squares.</p>' : ''}` +
     foot(...(first ? [action('starter', 'Print Dash · 5 ink', 'dash', true)] : []), next,
-      ...(first ? [] : [action('press', 'Press', 'press')]), action('retry', 'Replay', 'retry')) +
-    (last ? `<button class="textLink" data-do="hearEnd">${icon('sound', 16)} Hear the Editor</button>` : '')
+      ...(first ? [] : [proof ? action('map-' + (n - 16), 'Town map', 'pages') : action('press', 'Press', 'press')]), action('retry', 'Replay', 'retry')) +
+    (last ? `<div class="colophon">${exLibris}<button class="textLink" data-do="hearEnd">${icon('sound', 16)} Hear the Editor</button></div>` : '')
 }
 
-export function artPanel (screen, s, optionsData, book, memory) {
+export function artPanel (screen, s, optionsData, book, memory, district) {
   if (['guide','keys','threats'].includes(screen)) return guide(screen)
   if (['pages','bonus','proofs'].includes(screen)) return contents(s, screen, book)
-  if (['press','silk','orders'].includes(screen)) return press(s, screen, book)
+  if (['press','silk','orders','atlas'].includes(screen)) return press(s, screen, book, district)
   if (screen === 'options') return options(optionsData)
   if (screen === 'hint') return hint(s)
+  if (screen === 'room') return head(stamp(s.page), 'Room in words') + room(s, book) + foot(action('back', 'Return', 'back', true))
   if (screen === 'archive') return archive(s)
+  if (screen === 'bookplate' && s.done & 2048) return bookplate(s)
+  if (screen === 'elsewhere') return head('Another reader', 'The book has moved', false) +
+    '<p class="reading">Another tab changed your save. To protect its progress, this copy will last only until you close or reload it.</p>' +
+    foot(action('reload', 'Load latest save', 'pages', true), action('back', 'Keep playing here without saving', 'back'))
   if (screen === 'caught') return caught(s)
   if (screen === 'bound') return bound(s)
   return pause(s, memory)

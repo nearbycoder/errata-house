@@ -4,7 +4,7 @@ const directions = ['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft']
 const movement = { w: 0, d: 1, s: 2, a: 3 }
 const keys = { '1': 'fold-0', '2': 'fold-1', '3': 'fold-2', q: 'cycle', ' ': 'fold',
   v: 'preview', z: 'undo', r: 'retry', x: 'dash', c: 'comma', e: 'slip', '.': 'wait',
-  p: 'press', b: 'pages', g: 'guide', h: 'hint', Escape: 'pause' }
+  p: 'press', b: 'pages', g: 'guide', h: 'hint', l: 'room', Escape: 'pause' }
 const selects = 'button:enabled, a[href], input:enabled'
 const focusable = el => el?.matches?.(selects)
 const hotspots = root => [...root.querySelectorAll(selects)].filter(n => n.getClientRects().length)
@@ -79,6 +79,36 @@ export function input ({ dispatch, method, wake, menu, screen, setOption }) {
     method(e.pointerType === 'touch' || e.pointerType === 'pen' ? 'touch' : 'mouse')
     wake()
   }, true)
+  // Some mobile browsers suppress the compatibility click immediately
+  // after a swipe. Handle a short single-finger release on the same button
+  // directly. Cancelling just that touchend avoids firing it a second time.
+  // A drag in a long menu still belongs to the browser's scroll handling.
+  let tap
+  document.addEventListener('touchstart', e => {
+    const button = e.target.closest?.('button[data-do]:enabled')
+    const point = e.touches[0]
+    tap = button && e.touches.length === 1 ? {
+      button, x: point.clientX, y: point.clientY, id: point.identifier
+    } : null
+  }, { passive: true })
+  document.addEventListener('touchmove', e => {
+    if (!tap) return
+    const point = e.touches[0]
+    if (!point || Math.hypot(point.clientX - tap.x, point.clientY - tap.y) > 12) tap = null
+  }, { passive: true })
+  document.addEventListener('touchcancel', () => { tap = null }, { passive: true })
+  document.addEventListener('touchend', e => {
+    const hit = tap
+    tap = null
+    if (!hit || e.touches.length || !e.cancelable || !hit.button.isConnected || hit.button.disabled) return
+    const point = e.changedTouches[0]
+    if (point.identifier !== hit.id || Math.hypot(point.clientX - hit.x, point.clientY - hit.y) > 12) return
+    const target = document.elementFromPoint(point.clientX, point.clientY)
+    if (!hit.button.contains(target)) return
+    e.preventDefault()
+    wake()
+    dispatch(hit.button.dataset.do)
+  }, { passive: false })
   document.addEventListener('click', e => {
     const b = e.target.closest('button[data-do]')
     if (!b || b.disabled) return
@@ -104,7 +134,7 @@ export function input ({ dispatch, method, wake, menu, screen, setOption }) {
     }
     if (root) {
       const state = screen()
-      if (key === 'Escape') {
+      if (key === 'Escape' || (key === 'l' && state === 'room')) {
         e.preventDefault()
         if (!e.repeat && state) dispatch('back')
       } else if (dir >= 0) {
@@ -141,7 +171,7 @@ export function input ({ dispatch, method, wake, menu, screen, setOption }) {
   const mapped = ['fold', 'undo', 'dash', 'comma', 'prev', 'cycle', 'preview', 'context', 'press', 'pause']
   const dpad = [12, 15, 13, 14]
   const poll = now => {
-    if (!navigator.getGamepads || document.hidden) return
+    if (!navigator.getGamepads || document.hidden || !document.hasFocus()) return
     let controllers
     try { controllers = navigator.getGamepads() } catch { return }
     const down = new Set()
@@ -183,7 +213,7 @@ export function input ({ dispatch, method, wake, menu, screen, setOption }) {
 
 // Only the round seal starts a drag. The paper itself remains a walking
 // target so a press on a narrow strip is never mistaken for a fold.
-export function pointer (theatre, control, { idle, peek, hit, walk, step, state, dismiss }) {
+export function pointer (theatre, control, { idle, playable, peek, hit, walk, step, state, dismiss, settle }) {
   const canvas = theatre.canvas
   let down
   const locate = e => theatre.pointer(e.clientX, e.clientY)
@@ -197,7 +227,7 @@ export function pointer (theatre, control, { idle, peek, hit, walk, step, state,
     if (!control.sticky) peek(-1)
   }
   canvas.addEventListener('pointerdown', e => {
-    if (!e.isPrimary || e.button !== 0 || !idle()) return
+    if (!e.isPrimary || e.button !== 0 || !playable()) return
     const pt = locate(e)
     const p = theatre.print.leaves[pt.hit]
     const d = p && (p.landed[0] - p.cells[0])
@@ -233,11 +263,11 @@ export function pointer (theatre, control, { idle, peek, hit, walk, step, state,
     const x = e.clientX - d.sx, y = e.clientY - d.sy
     const frac = control.scrubbing?.frac || 0
     clear()
-    if (!idle()) return
+    if (!playable()) return
     if (d.hit >= 0) {
       if (d.drag) {
         if (frac >= 0.33) hit(d.hit, frac)
-        else dismiss()
+        else settle(d.hit, frac)
       } else hit(d.hit)
     } else if (Math.hypot(x, y) > (e.pointerType === 'touch' ? 20 : 32)) {
       step(Math.abs(x) > Math.abs(y) ? (x > 0 ? 1 : 3) : (y > 0 ? 2 : 0))

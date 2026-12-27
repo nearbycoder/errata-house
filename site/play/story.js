@@ -3,6 +3,7 @@ export const pages = [
   {
     title: 'A Loose End', letters: 'M',
     said: 'I distinctly remember deleting you.',
+    reply: 'You missed a bit.',
     clue: 'Fold A to make a bridge. Find M, then the door.',
     tip: 'Walk right to the last square of the short pier. Fold A, step up and cross the orange strip. Or step onto the strip first and ride it over.',
     heading: 'The first loose letter',
@@ -11,6 +12,7 @@ export const pages = [
   {
     title: 'Upstairs, Downstairs', letters: 'A',
     said: 'Feet on the furniture. How very footnote.',
+    reply: 'Both of them, too.',
     clue: 'Stand on the orange paper and ride the fold.',
     tip: 'Walk up onto the orange strip before folding it. Bodies travel with the paper. The new dash can jump two squares in a straight line.',
     heading: 'The first edition',
@@ -19,6 +21,7 @@ export const pages = [
   {
     title: 'Between the Lines', letters: 'R',
     said: 'The margins are for respectable doubts.',
+    reply: 'I have several.',
     clue: 'Stand on § and Slip to its twin. Both are safe.',
     tip: 'Ride A to the first blue margin. Use Slip to cross the binding. B can carry you upstairs to the door. The little flower is optional.',
     heading: 'A dry pair of socks',
@@ -27,6 +30,7 @@ export const pages = [
   {
     title: 'The Red Pencil', letters: 'A',
     said: 'Ah. My pencil has found you.',
+    reply: 'Six legs. Hardly fair.',
     clue: 'The Redactor follows every other turn. Hide on §.',
     tip: 'An open eye means the pencil will move after your next action. It follows the shortest paper route. Take the north letter first, then ride A. A folded gap stops it.',
     heading: 'Mara, the surveyor', plate: 'river',
@@ -35,6 +39,7 @@ export const pages = [
   {
     title: 'A Spill in the Hall', letters: 'I',
     said: 'Wet ink. Mind your rather absorbent feet.',
+    reply: 'These are my good shoes!',
     clue: 'The spout is safe. Its stream is not. Turn it with A.',
     tip: 'Ride the striped spout itself to the upper floor. Step off to take the letter, put A back and bring B up to meet you. Two strips cannot land on the same square.',
     heading: 'Set in small type',
@@ -43,6 +48,7 @@ export const pages = [
   {
     title: 'The Corrections Desk', letters: 'V',
     said: 'Please resist the temptation to blot my staff.',
+    reply: 'I gave it some thought.',
     clue: 'Soak the Redactor in the jet to break the red seal.',
     tip: 'Lure the pencil onto the orange strip. Try to have it follow you along the strip, then reverse the spout. Wait takes one turn without moving. The ink can catch it mid-chase.',
     heading: 'A second copy',
@@ -51,6 +57,7 @@ export const pages = [
   {
     title: 'A Narrow Escape', letters: 'O',
     said: 'I had that staircase removed tomorrow.',
+    reply: 'I’ll use it yesterday.',
     clue: 'If strips collide, clear a landing first.',
     tip: 'Ride A to the middle, then walk onto B. B must be down before C can swing left. Use C as a ferry twice. The door is on the far left.',
     heading: 'Ivo, the printer', plate: 'printshop',
@@ -59,6 +66,7 @@ export const pages = [
   {
     title: 'The Ferryman', letters: 'N',
     said: 'The river never flooded. See the second edition.',
+    reply: 'Tell that to the fish.',
     clue: 'Redirect the jet. There is a ferry in the margins.',
     tip: 'The Redactor begins opposite A. The right margin is a tiny island. Swing C under it for a short crossing, or make the longer trip on B.',
     heading: 'The second edition',
@@ -67,6 +75,7 @@ export const pages = [
   {
     title: 'A Second Edition', letters: 'E',
     said: 'There was no family.',
+    reply: 'Three pairs of boots.',
     clue: 'Use the same stair twice. Mind which side you stand on.',
     tip: 'Ride B east. Lower C to reach the bottom letter and take the same strip back up. For the flower, detour onto A before you leave home.',
     heading: 'A third hand',
@@ -75,6 +84,7 @@ export const pages = [
   {
     title: 'House of Cards', letters: 'LL',
     said: 'Two identical letters. Must you keep both?',
+    reply: 'Ask Nell.',
     clue: 'Two letters, one pencil. Cut off its retreat.',
     tip: 'B connects the two storeys. Lure the pencil upstairs, then take B away. From the safe right-hand landing, turn C to wash the upper corridor. Visit both Ls.',
     heading: 'Nell, the ferryman', plate: 'boat',
@@ -83,6 +93,7 @@ export const pages = [
   {
     title: 'The Missing Deed', letters: 'VA',
     said: 'They printed a thousand maps. I printed one deed.',
+    reply: 'Yours got people lost.',
     clue: 'Rescue V and A. Lure the pencil across the short jet.',
     tip: 'Use a margin to get to the upper letter and return. B carries the spout. Lead the Redactor up through the left side of A, then turn B to reach the door.',
     heading: 'The price of a house',
@@ -91,6 +102,7 @@ export const pages = [
   {
     title: 'A House in Two Halves', letters: 'LE',
     said: 'You can’t possibly keep both versions.',
+    reply: 'Watch the binding.',
     clue: 'Take L and E. Join A, B and C at the central door.',
     tip: 'Each outer wing holds half the truth. The little strips A and B can carry you to the centre. Raise C from below. All three marks must be ticked at the door.',
     heading: 'Mara, Ivo & Nell Vale', plate: 'home',
@@ -100,6 +112,7 @@ export const pages = [
   {
     title: 'The Spare Key', letters: '?',
     said: 'I left a key. I forget where.',
+    reply: 'I’ll ask the flowerpot.',
     clue: 'Take the long way around the top landing.',
     tip: 'Ride C first. Visit the right-hand loft before returning C and flipping B. Finish on the left-hand bookshelf.',
     heading: 'Under the flowerpot',
@@ -108,6 +121,7 @@ export const pages = [
   {
     title: 'An Unpaid Debt', letters: '!',
     said: 'A small matter of unpaid ink.',
+    reply: 'I’m good for a drop.',
     clue: 'The spout on C can clear the debt.',
     tip: 'The pencil is close. Turn C so it fires back down its own line. A and B share a landing, so stow A before making the return trip.',
     heading: 'A settled account',
@@ -116,6 +130,7 @@ export const pages = [
   {
     title: 'The Other Side', letters: '&',
     said: 'Turn back. There’s nothing overleaf.',
+    reply: 'Then you won’t mind if I look.',
     clue: 'Choose the long route or the shelter of the margin.',
     tip: 'After A, the middle aisle can take you down to the two section marks. Ride C up the right side after crossing.',
     heading: 'Overleaf',
@@ -124,6 +139,7 @@ export const pages = [
   {
     title: 'A Proper Full Stop', letters: '¶',
     said: 'That, I’m afraid, is final.',
+    reply: 'Pencil rubs out.',
     clue: 'Blot the pencil. Set all three folds and find the door.',
     tip: 'Slip through the bottom margin. C reaches the lower island. Wait for the pencil to come down the right-hand aisle and turn A. You can finish the last folds from the door.',
     heading: 'One last correction',
@@ -149,6 +165,7 @@ export const streets = [
   ['Plover End', 'PE', 'The red wool came loose on the journey. We tied it to our gate so the others would know.'],
   ['Home Reach', 'HR', 'I am writing on the back of the map. There is just enough room to say that everyone is here.']
 ]
+export const endingReply = 'Mind the furniture.'
 export const endingLine = 'Ah. They’ve put me in the footnotes.'
 export const pageOf = p => pages[p % 16]
 export const lettersOf = p => p < 16 ? pages[p].letters : streets[p - 16][1]

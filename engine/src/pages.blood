@@ -175,7 +175,7 @@ priv fn daylight(n: i32) -> Page {
                 "    bb   . ",
                 " S... ...D ",
                 "  @.1..R.  ",
-            ], -3, 6, 8)
+            ], -3, 6, 7)
             p.nozzle = 37
             p.aim = 3
             p.seal = true

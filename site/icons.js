@@ -1,5 +1,11 @@
 // A small set of uniformly engraved symbols for the book and its jacket.
 const pen = {
+  launch: 'M10 6H4v14h14v-6M11 13 21 3M13 3h8v8',
+  film: 'M3 4h18v16H3ZM3 8h18M3 16h18M7 4v4m5-4v4m5-4v4M7 16v4m5-4v4m5-4v4',
+  zoom: 'M16 16l5 5M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0ZM7.5 10.5h6m-3-3v6',
+  download: 'M12 2v13m-6-6 6 6 6-6M3 16v5h18v-5',
+  menu: 'M2 5h20M2 12h20M2 19h20',
+  starburst: 'M12 2v20M3 7l18 10M3 17l18-10',
   pages: 'M2 5q5-2 10 2 5-4 10-2v14q-5-2-10 1-5-3-10-1ZM12 7v13M5 8l4 1m-4 3 4 1m6-4 4-1m-4 5 4-1',
   ink: 'M12 2c-2 5-7 9-7 13a7 7 0 0 0 14 0c0-4-5-8-7-13ZM8 15q0 3 3 3',
   gear: 'M9 5V2h6v3l2 1 3-1 2 4-3 2v2l3 2-2 4-3-1-2 1v3H9v-3l-2-1-3 1-2-4 3-2v-2L2 9l2-4 3 1ZM16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z',

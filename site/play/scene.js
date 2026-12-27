@@ -18,6 +18,16 @@ const place = q => {
 const half = t => Math.sin(clamp(t) * PI)
 const tag = p => p.hinge > 0 ? { x: p.axis, y: p.y - 11 } : { x: p.x - 9, y: p.axis }
 
+// Blood has already resolved the hit and removed the pencil. For the
+// splash, find the jet square it rode to or stepped onto in its one move.
+export function blotSquare (before, after, code) {
+  const k = code - 8
+  const carried = k >= 0 && k < 3 && before.floor[before.red] === k + 2
+  const q = carried ? mirror(before.red, before.hinges[k]) : before.red
+  if (after.jet.includes(q)) return q
+  return after.jet.find(i => [0, 1, 2, 3].some(d => adjacent(q, d) === i)) ?? q
+}
+
 function crease (c, p, t, active, folded, emphasis) {
   const col = tones[p.k], light = lightTones[p.k], { x, y } = tag(p)
   const big = Math.max(1, emphasis)
@@ -197,11 +207,12 @@ export class Theatre {
     const left = Math.min(...xs), top = Math.min(...ys)
     const across = Math.max(...xs) - left + 1, down = Math.max(...ys) - top + 1
     const sy = this.sy = w < 640 && h > w ? 0.96 : h < 480 ? 0.77 : 0.84
-    const high = Math.max(0.55, 1.12 + top - Math.floor(s.door / 11))
+    this.wellTop = well.top - box.top
+    const high = Math.max(this.wellTop < 2 ? 1.82 : 0.90, 1.12 + top - Math.floor(s.door / 11))
     const scale = Math.min(w / (across + 0.84), well.height / (down * sy + high + 0.65), Math.max(123, w * 0.103)) / 100
     this.scale = scale
     this.ox = w / 2 - (left + across / 2) * scale * 100
-    this.oy = well.top - box.top + well.height / 2 - (top * sy + (down * sy - high + 0.65) / 2) * scale * 100
+    this.oy = this.wellTop + well.height / 2 - (top * sy + (down * sy - high + 0.65) / 2) * scale * 100
     this.setup(s, settings)
   }
 
@@ -252,7 +263,7 @@ export class Theatre {
     const from = anim?.prev || s, code = anim?.code
     const move = anim && code <= 7, travel = move || code === 11
     const k = scrubbing ? scrubbing.k : anim && code >= 8 && code <= 10 ? code - 8 : -1
-    const f = scrubbing ? scrubbing.frac : u
+    const f = scrubbing ? scrubbing.frac : anim?.returnFrom ? anim.returnFrom * (1 - smooth(u)) : u
     const flip = k >= 0 ? (pressed(from.folds, k) ? 1 - f : f) : 0
     const walking = still ? 1 : smooth(u)
     const danger = (s.status === 2 && u > 0.54) || s.red >= 0 && s.pursuit === s.hero && s.willMove
@@ -265,7 +276,12 @@ export class Theatre {
     const transforms = []
     const stack = k < 0 ? leaves : [...leaves.filter(p => p.k !== k), leaves[k]]
     for (const p of stack) {
-      transforms[p.k] = lift(c, p, k === p.k ? flip : Number(pressed(s.folds, p.k)), still)
+      // The long edge can carry a rider right up through the running head.
+      // Keep the curl in frame even on the small, borderless sample page.
+      const ceiling = w < 640 && h > w ? Math.min(56, this.wellTop * 0.46) : 10
+      const room = (this.oy - ceiling) / scale + (p.y + 68) * sy - 145
+      const pitch = p.hinge > 0 ? Math.max(0.1, Math.min(0.65, room / ((p.extent - 50) * sy))) : 0.65
+      transforms[p.k] = lift(c, p, k === p.k ? flip : Number(pressed(s.folds, p.k)), still, pitch)
     }
     const inFlight = k >= 0 && f > 0.045 && f < 0.95 && !still
     const rider = q => {
@@ -274,7 +290,7 @@ export class Theatre {
       const a = middle(base)
       return project(transforms[k](a.x, a.y))
     }
-    const show = inFlight && f < 0.5 ? from : s
+    const show = f < 0.5 ? from : scrubbing && preview?.state ? preview.state : s
     const spout = rider(from.origin)
     if (!inFlight || !spout) drawJet(c, show, t)
     if (show.origin >= 0) {
@@ -335,6 +351,12 @@ export class Theatre {
     const stride = travel && !still ? (from.turn + u) * PI : 0
     const jump = move && code > 3 && !still ? half(u) : 0
     const bounce = move && !still ? 10 * half(u) : 0
+    const clearance = (x, y) => {
+      const top = this.oy + impact + (y * sy - 142) * scale
+      const side = Math.abs(this.ox + x * scale - w / 2)
+      return smooth(Math.max((top - this.wellTop + 8) / 27, (side - Math.min(292, w * 0.32)) / 52))
+    }
+    this.folioOpacity = riding || jump ? clearance(hx, hy - bounce - jump * 58) : 1
     const morph = code === 11 && !still ? Math.abs(2 * u - 1) : 1
     const grab = from.letters !== s.letters || from.flower !== s.flower
     const nextFace = travel && old.x !== dest.x ? (dest.x > old.x ? 1 : -1) : null
@@ -356,30 +378,34 @@ export class Theatre {
         const xLook = pointerLook ? clamp((pointerLook.x - hx) * face / 240 + 0.5) * 2 - 1 : 0.55
         const yLook = pointerLook ? clamp((pointerLook.y - fy) / 260 + 0.5) * 2 - 1 : -0.1
         footnote(c, hx, fy, t, {
-          face, stride, run: travel && !still ? half(u) : 0, jump, hiding: onMargin && !anim, still,
+          face, stride, run: travel && !still ? half(u) : 0,
+          jump: riding && !still ? half(f) * 0.78 : jump, hiding: onMargin && !anim && !scrubbing, still,
           upset: danger ? 1 : 0, joy: s.status === 1 ? 1 : grab ? half(u) : 0,
           lookX: xLook, lookY: yLook, dye: s.dye
         }, this.ribbon)
         c.restore()
       }
     })
-    if (s.red >= 0 || (from.red >= 0 && u < 0.75)) {
-      const a = place(from.red < 0 ? s.red : from.red), b = place(s.red >= 0 ? s.red : from.red)
+    if (s.red >= 0 || (from.red >= 0 && !still)) {
+      const a = place(from.red < 0 ? s.red : from.red)
+      const b = place(s.red >= 0 ? s.red : blotSquare(from, s, code))
       const redRide = rider(from.red)
       const phase = still ? 1 : smooth((u - 0.36) / 0.64)
       let x = mix(a.x, b.x, phase), y = mix(a.y, b.y, phase)
       if (redRide) {
-        const travel = smooth((f - 0.81) / 0.19)
+        const travel = scrubbing || anim?.returnFrom ? 0 : smooth((f - 0.81) / 0.19)
         x = mix(redRide.x, b.x, travel); y = mix(redRide.y + 18, b.y, travel)
+        this.folioOpacity = Math.min(this.folioOpacity, clearance(x, y))
       }
       things.push({ y, paint: () => {
-        at(c, x, y, s.red < 0 ? 1 - smooth(u / 0.75) : 1, s.red < 0 ? u * 6 : 0)
+        at(c, x, y)
         redactor(c, 0, 0, t, s.willMove, s.stun, !!anim && from.red !== s.red)
         c.restore()
       } })
     }
     things.sort((a, b) => a.y - b.y)
     for (const item of things) item.paint()
+    if (this.blot && !still && s.red < 0) this.drawBlot(c, now)
     for (const p of leaves) crease(c, p, t, p.k === selected, pressed(s.folds, p.k), Math.min(1.39, 0.54 / scale))
     if (!still && !opts.eco) this.drawParticles(c, now)
     if (s.status === 2 && u > 0.5) {
@@ -390,6 +416,26 @@ export class Theatre {
       }
       c.restore()
     }
+  }
+
+  drawBlot (c, t) {
+    const { q, at: start, aim } = this.blot
+    const u = clamp((t - start) / 0.39)
+    if (u === 1) { this.blot = null; return }
+    const { x, y } = place(q)
+    const a = (aim - 1) * PI / 2
+    const f = smooth(u), side = Math.cos(a) >= 0 ? 1 : -1
+    at(c, x + Math.cos(a) * f * 61, y + Math.sin(a) * f * 61 - half(u) * 27,
+      1 - f, side * f * 3.6)
+    redactor(c, 0, 0, t, true, false, false)
+    c.restore()
+    at(c, x, y - 17, 1, a)
+    c.globalAlpha = 1 - f
+    for (let j = 1; j <= 2; j++) {
+      const r = (12 + 81 * u) * j * 0.63
+      oval(c, 16 * u, 0, r * 1.32, r, null, j === 1 ? '#09475e' : '#a0f5e8', (1 - u) * 5)
+    }
+    c.restore()
   }
 
   drawParticles (c, now) {

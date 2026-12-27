@@ -4,7 +4,7 @@ export const SAVE_KEY = 'errata-house.book.v1'
 export const WIDTH = 11, HEIGHT = 7, CELLS = WIDTH * HEIGHT
 export const words = ['page', 'hero', 'folds', 'letters', 'red', 'turn', 'stun', 'dashes',
   'comma', 'shield', 'flower', 'status', 'cause', 'flips', 'reward', 'awards',
-  'done', 'flowers', 'tools', 'ink', 'fraction', 'printed', 'dye', 'plates', 'proofs', 'nightFlowers', 'gold',
+  'done', 'flowers', 'tools', 'ink', 'fraction', 'streets', 'dye', 'plates', 'proofs', 'nightFlowers', 'gold',
   'nightGold', 'copies', 'auto', 'orders', 'request']
 const info = ['door', 'needed', 'origin', 'aim', 'sealed', 'join', 'ready', 'pursuit', 'slip',
   'workers', 'rate', 'dashLeft', 'commaLeft', 'willMove', 'florets', 'bound', 'firstMargin',
@@ -96,11 +96,21 @@ export class Book {
   run (n) { return !!this.e.eh_run(this.ptr, N, n) }
   plate (n) { return !!this.e.eh_plate(this.ptr, N, n) }
   plateCost (n) { return this.e.eh_plate_cost(n) }
-  par (n) { return this.e.eh_par(n) }
-  encode () { return { state: this.state, undo: this.history.slice(), at: Date.now() } }
+  streetCost (n) { return this.e.eh_street_cost(n) }
+  sign (n) { return !!this.e.eh_sign(this.ptr, N, n) }
+  address (n) { return !!this.e.eh_address(this.ptr, N, n) }
+  par (n) { return this.e.eh_par(n, this.pace) }
+  encode () { return { edition: 1, state: this.state, undo: this.history.slice(), at: Date.now() } }
 
   restore (saved) {
-    if (!record(saved?.state)) return false
+    if (!record(saved?.state) || (saved.edition !== undefined && saved.edition !== 1)) return false
+    // Preview builds used word 21 for a running tally. Preserve their
+    // rooms, names and tools without granting any free map purchases.
+    if (saved.edition === undefined) {
+      const state = saved.state.slice()
+      state[21] = 0
+      saved = { ...saved, state }
+    }
     const valid = a => {
       this.arr(this.tmp).set(a)
       return this.e.eh_valid(this.tmp, N) === 1
@@ -109,12 +119,20 @@ export class Book {
     this.arr().set(saved.state)
     this.history = []
     if (Array.isArray(saved.undo)) {
-      for (const h of saved.undo.slice(-LIMIT)) {
+      // Keep the contiguous, trustworthy tail. A stray command from
+      // another page must never try to animate a crease that isn't here.
+      let next = saved.state
+      for (const h of saved.undo.slice(-LIMIT).reverse()) {
         if (!Array.isArray(h) || h.length !== 17 || h[0] !== saved.state[0] || h[11] !== 0 ||
-          !Number.isInteger(h[16]) || h[16] < 0 || h[16] > 13) continue
+          !Number.isInteger(h[16]) || h[16] < 0 || h[16] > 13 || h[5] + 1 !== next[5]) break
+        const folded = h[16] >= 8 && h[16] <= 10 ? 1 << (h[16] - 8) : 0
+        if ((h[2] ^ folded) !== next[2]) break
         const test = [...h.slice(0, 16), ...saved.state.slice(16)]
-        if (record(test) && valid(test)) this.history.push(h.slice())
+        if (!record(test) || !valid(test)) break
+        this.history.push(h.slice())
+        next = h
       }
+      this.history.reverse()
     }
     return true
   }

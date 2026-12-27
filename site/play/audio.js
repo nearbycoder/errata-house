@@ -7,6 +7,17 @@ const set = (ctx, group, level, decay = 0.025) => {
   group.gain.setTargetAtTime(level, ctx.currentTime, decay)
 }
 
+// Muting must reach digital silence promptly, even while the music is
+// ducked. Keep the gentler time constants for normal volume changes.
+function setBus (ctx, group, level, decay) {
+  if (level > 0) return set(ctx, group, level, decay)
+  const at = ctx.currentTime, fader = group.gain
+  const current = fader.value
+  fader.cancelScheduledValues(at)
+  fader.setValueAtTime(current, at)
+  fader.linearRampToValueAtTime(0, at + 0.012)
+}
+
 // No audio work before a gesture. Browser autoplay policies vary, especially
 // for gamepad-only sessions. The text remains usable even without audio.
 export class Orchestra {
@@ -36,10 +47,10 @@ export class Orchestra {
   levels () {
     if (!this.ctx) return
     const p = this.options, gain = p.mute || this.inactive ? 0 : p.master / 100
-    set(this.ctx, this.effects, gain * p.effects / 100 * 0.79)
-    set(this.ctx, this.dialogue, gain * p.voice / 100)
+    setBus(this.ctx, this.effects, gain * p.effects / 100 * 0.79)
+    setBus(this.ctx, this.dialogue, gain * p.voice / 100)
     const duck = this.speaker && p.voice ? 0.33 : this.menu ? 0.54 : 1
-    set(this.ctx, this.bed, gain * p.music / 100 * duck, 0.12)
+    setBus(this.ctx, this.bed, gain * p.music / 100 * duck, 0.12)
   }
 
   async load (name) {
@@ -105,7 +116,7 @@ export class Orchestra {
     this.levels()
   }
 
-  async annotate (id, line) {
+  async annotate (id, line, reply) {
     this.silence()
     const token = this.sequence
     const speak = !this.options.mute && this.options.voice && this.ctx && !this.inactive
@@ -121,7 +132,12 @@ export class Orchestra {
       }
     }
     this.timeout = setTimeout(() => {
-      if (token === this.sequence) this.caption('')
+      if (token !== this.sequence) return
+      if (!reply || !this.options.captions) return this.caption('')
+      this.caption(reply, true)
+      this.timeout = setTimeout(() => {
+        if (token === this.sequence) this.caption('')
+      }, Math.max(2340, reply.length * 92))
     }, Math.max(minTime, ((b?.duration || 0) + 0.1) * 1000))
   }
 

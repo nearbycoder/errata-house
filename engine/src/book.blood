@@ -34,7 +34,7 @@ pub fn valid(b: [i32]) -> i32 {
     let maxes: [i32; 32] = [
         31, 76, 7, 3, 76, 9999999, 6, 2,
         1, 1, 1, 2, 3, 9999999, 11, 7,
-        65535, 65535, 255, 999, 29999, 99999999, 3, 65535,
+        65535, 65535, 255, 999, 29999, 65535, 3, 65535,
         65535, 65535, 65535, 65535, 99999999, 2, 999999, 32,
     ]
     for i in 0..32 {
@@ -48,8 +48,27 @@ pub fn valid(b: [i32]) -> i32 {
     if b[FLOWERS] & b[DONE] != b[FLOWERS] { return 0 }
     if b[PLATES] & b[DONE] != b[PLATES] || b[PROOFS] & b[PLATES] != b[PROOFS] { return 0 }
     if b[NIGHT_FLOWERS] & b[PROOFS] != b[NIGHT_FLOWERS] { return 0 }
+    if b[STREETS] & b[PROOFS] != b[STREETS] { return 0 }
     if b[GOLD] & b[FLOWERS] != b[GOLD] || b[NIGHT_GOLD] & b[NIGHT_FLOWERS] != b[NIGHT_GOLD] { return 0 }
+    // An address must point to a completed page that can actually be opened.
+    if b[DONE] & 8 != 0 {
+        let dest = b[REQUEST] - 1
+        if dest < 0 { return 0 }
+        let signed = if dest < 16 { DONE } else { PROOFS }
+        if b[signed] & bit(dest % 16) == 0 { return 0 }
+    } else if b[REQUEST] != 0 || b[AUTO] != 0 || b[PLATES] != 0 { return 0 }
+    if b[DYE] == 3 && b[COPIES] < 120 { return 0 }
+    if b[DYE] > 0 && b[DYE] < 3 && b[TOOLS] & bit(5 + b[DYE]) == 0 { return 0 }
+    if b[TOOLS] & 16 != 0 && b[TOOLS] & 1 == 0 { return 0 }
+    if dashes(b) < 0 || b[FLIPS] > b[TURN] { return 0 }
+    if b[COMMA] != 0 && b[TOOLS] & 2 == 0 { return 0 }
+    if b[SHIELD] != 0 && b[TOOLS] & 32 == 0 { return 0 }
     let p = page_for(b[PAGE])
+    if b[SORTS] & p.required != b[SORTS] || (p.editor == -1 && b[RED] != -1) { return 0 }
+    if b[STATUS] == 1 {
+        let done = if b[PAGE] < 16 { DONE } else { PROOFS }
+        if b[HERO] != p.exit || !ready(p, b) || b[done] & bit(b[PAGE] % 16) == 0 { return 0 }
+    }
     for i in 0..3 {
         if p.hinges[i] == 0 && b[FOLDS] & bit(i.to_i32()) != 0 { return 0 }
     }
@@ -104,7 +123,7 @@ priv fn resolve(mut b: [i32], p: Page, s: Surface, pace: i32, code: i32) {
     if b[STUN] > 0 { b[STUN] -= 1 }
     if q == p.exit && ready(p, b) {
         b[STATUS] = 1
-        bind_page(mut b)
+        bind_page(mut b, pace)
     }
 }
 
@@ -177,7 +196,7 @@ pub fn board(b: [i32], mut out: [i32], pace: i32) -> i32 {
     out[173] = p.north
     out[174] = p.south
     out[175] = flag(b[TOOLS] & 32 != 0 && b[SHIELD] == 0)
-    out[176] = par(b[PAGE])
+    out[176] = par(b[PAGE], pace)
     out[177] = b[32 + b[PAGE].to_u64()]
     out[178] = batch(b)
     out[179] = count(b[PROOFS])
@@ -200,4 +219,21 @@ test "book opens with later pages locked" {
     assert b[FOLDS] == 0
     assert act(mut b, 9, 0) == 0
     assert b[TURN] == 2
+}
+
+test "address and tool records cannot point past the restored pages" {
+    let b: [i32; 64] = [0; 64]
+    assert begin(mut b, 0) == 1
+    b[DONE] = 15
+    assert valid(b) == 0
+    b[REQUEST] = 17
+    assert valid(b) == 0
+    b[REQUEST] = 3
+    assert valid(b) == 1
+    b[DASHES] = 1
+    assert valid(b) == 0
+    b[TOOLS] = 1
+    assert valid(b) == 1
+    b[STATUS] = 1
+    assert valid(b) == 0
 }

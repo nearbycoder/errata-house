@@ -44,9 +44,9 @@ async function square (p, x, y) {
   return p.locator('#well').evaluate((el, [x, y]) => {
     const r = el.getBoundingClientRect()
     const sy = innerWidth < 640 && innerHeight > innerWidth ? 0.96 : innerHeight < 480 ? 0.77 : 0.84
-    const scale = Math.min(innerWidth / 9.84, r.height / (5 * sy + 1.2), Math.max(123, innerWidth * 0.103))
+    const scale = Math.min(innerWidth / 9.84, r.height / (5 * sy + 1.55), Math.max(123, innerWidth * 0.103))
     return { x: Math.round(innerWidth / 2 + (x - 5.5) * scale),
-      y: Math.round(r.y + r.height / 2 + ((y - 3.5) * sy - 0.05) * scale) }
+      y: Math.round(r.y + r.height / 2 + ((y - 3.5) * sy + 0.125) * scale) }
   }, [x, y])
 }
 
@@ -90,6 +90,9 @@ async function touchOrMouse (phone) {
   await target(2.5, 2.5)
   await waitFor(p, 1, 24)
   await p.waitForTimeout(230)
+  await drag(await square(p, 5, 1.89), await square(p, 5.43, 1.89))
+  await p.waitForTimeout(280)
+  assert.deepEqual((await state(p)).slice(0, 6), [0, 24, 0, 0, -1, 2])
   await drag(await square(p, 5, 1.89), await square(p, 6.36, 1.89))
   await waitFor(p, 1, 29)
   assert.equal((await state(p))[2], 1)
@@ -292,8 +295,53 @@ async function noStorage () {
   console.log('Blocked storage, reduced motion preference, low power, contrast and chase pace')
 }
 
+async function multipleTabs () {
+  const context = await browser.newContext({ viewport: { width: 1152, height: 760 }, reducedMotion: 'reduce' })
+  context.setDefaultTimeout(5500)
+  const one = await context.newPage()
+  one.on('pageerror', e => errors.push(e.message))
+  await one.goto(url + 'play/')
+  await one.locator('#begin:enabled').waitFor()
+  await click(one, 'start')
+  await one.keyboard.press('ArrowRight')
+  await waitFor(one, 5, 1)
+  await one.waitForTimeout(185)
+  const two = await one.context().newPage()
+  two.setDefaultTimeout(5500)
+  two.on('pageerror', e => errors.push(e.message))
+  await two.goto(url + 'play/')
+  await two.locator('#begin:enabled').waitFor()
+  await click(two, 'start')
+  await two.keyboard.press('ArrowUp')
+  await waitFor(two, 5, 2)
+  await menu(one, 'elsewhere')
+  await click(one, 'back')
+  if (await one.locator('#panel[data-page=pause][open]').count()) await click(one, 'resume')
+  await one.keyboard.press('ArrowLeft')
+  await one.waitForTimeout(250)
+  // The detached copy moved back to B4. C3 is still the saved square.
+  assert.match(await one.locator('#description').textContent(), /Square B4/)
+  assert.equal((await state(two))[1], 24)
+  await one.close()
+  assert.equal((await state(two))[1], 24)
+  const three = await two.context().newPage()
+  await three.goto(url + 'play/')
+  await three.locator('#begin:enabled').click()
+  await three.keyboard.press('1')
+  await waitFor(three, 1, 29)
+  await menu(two, 'elsewhere')
+  await click(two, 'reload')
+  await two.locator('#begin:enabled').click()
+  await two.locator('#hud:visible').waitFor()
+  assert.match(await two.locator('#description').textContent(), /Square H3/)
+  assert.equal((await state(two))[5], 3)
+  assert.deepEqual(errors, [])
+  await context.close()
+  console.log('Three shared tabs, temporary play, close protection and reloading the latest save')
+}
+
 try {
-  const tests = { keyboard, touch: () => touchOrMouse(true), mouse: () => touchOrMouse(false), controller, noStorage }
+  const tests = { keyboard, touch: () => touchOrMouse(true), mouse: () => touchOrMouse(false), controller, noStorage, multipleTabs }
   for (const [name, run] of Object.entries(tests)) {
     if (!process.argv[2] || process.argv[2] === name) await run()
   }

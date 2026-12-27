@@ -85,7 +85,7 @@ body.turning #backdrop{animation:reveal .75s ease-out}
 @keyframes reveal{from{opacity:.15;transform:scale(1.05)}to{opacity:1;transform:none}}
 /* The frontispiece */
 #jacket{display:grid;grid-template-rows:minmax(0,1fr) auto;background:#071923 url(../media/stacks.webp) center / cover;isolation:isolate}
-#front{align-self:center;position:relative;margin:auto;width:min(100%,calc((100dvh - 114px) * 2.16));height:100%;max-height:68vw;background:#f6d8aa url(../media/cover.webp) center/100% 100% no-repeat;isolation:isolate;box-shadow:0 8px 28px #0618236b;container-type:size}
+#front{align-self:center;position:relative;margin:auto;width:min(100%,calc((100dvh - 114px) * 2.16));height:100%;max-height:68vw;background:#f6d8aa url(../media/cover.webp) center 60%/cover no-repeat;isolation:isolate;box-shadow:0 8px 28px #0618236b;container-type:size}
 #front::before{content:"";position:absolute;inset:10px;pointer-events:none;border:1px solid #431b1466;outline:1px solid #fffece4d;outline-offset:3px}
 .bookTitle{position:absolute;left:3.5%;width:39%;top:7%;text-transform:uppercase;text-align:center;color:var(--ink);transform:rotate(-2.2deg)}
 .bookTitle h1{font-size:min(9.35cqw,17.6cqh);line-height:.86;letter-spacing:-.047em;margin:.22em 0 0;text-shadow:2px 2px 0 #eb9254;-webkit-text-stroke:.012em var(--ink)}
@@ -142,7 +142,7 @@ button.mainAction:hover,.mainAction:focus-visible{background:#c53a1c;box-shadow:
 #panel :is(button,a,input):focus-visible,#panel .padfocus{outline:3px solid #106b7d;outline-offset:3px}
 #panel .links{color:#79271b;gap:19px;font-weight:700;font-size:16px}
 .links a,.textLink{display:inline-flex;min-height:36px;gap:6px;align-items:center;justify-content:center;text-decoration:underline;text-underline-offset:3px}
-#panel a:hover{color:var(--ink)}
+#panel a:not(.mainAction):hover{color:var(--ink)}
 .textLink{color:#922817;font-weight:700;font-size:16px;margin-top:9px}
 #panel .tabs{display:flex;align-items:stretch;justify-content:center;width:100%;margin:13px auto 12px;border-block:1px solid var(--line);gap:4px;padding:4px 0}
 .tabs button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;border-radius:2px;min-height:40px;font-size:18px;font-weight:700;line-height:1.13;padding:5px}
@@ -232,20 +232,24 @@ button.mainAction:hover,.mainAction:focus-visible{background:#c53a1c;box-shadow:
 #actions .folds .tool{margin-right:5px}
 #actions .utils,#actions .tools{padding-left:5px}
 #actions button{white-space:nowrap}
-#actions .tools .word,#actions.many .utils .word,#actions.many .folds .tool .word,#actions.many .crease kbd{display:none}
+#actions.many .crease kbd{display:none}
+#actions .tools .word,#actions.many .utils .word,#actions.many .folds .tool .word{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 #actions.many .tools button,#actions.many .utils button{padding:0 11px}
-#actions.full .tools kbd,#actions.full .crease .word{display:none}
-body.pad #actions .tool .word,body.touch #actions .tool .word{display:inline}
-body.pad #actions.many .utils .word,body.touch #actions.many .utils .word{display:none}
+#actions.full .tools kbd{display:none}
+#actions.full .crease .word{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+body.pad #actions .tool .word,body.touch #actions .tool .word{position:static;clip-path:none;width:auto;height:auto;overflow:visible}
+body.pad #actions.many .utils .word,body.touch #actions.many .utils .word{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 body.reduce *,body.reduce *::before,body.reduce *::after{transition-duration:0s!important;animation-duration:0s!important}
 @media(max-width:1130px){
-  #actions.many kbd,#actions.many .tools .word,#actions.many .crease .word{display:none!important}
+  #actions.many kbd{display:none!important}
+  #actions.many .tools .word,#actions.many .crease .word{position:absolute!important;clip-path:inset(50%)!important;width:1px!important;height:1px!important;overflow:hidden!important}
   .cluster .bottle svg{display:none}
   #bar .cluster button{font-size:16px;min-width:42px;height:43px;padding-inline:10px}
   #folio{width:49vw}
 }
 @media(max-width:960px){
-  #bar .cluster span:not(.bottle),#actions kbd,#actions .tools .word,#actions.many .folds .tool .word{display:none!important}
+  #actions kbd{display:none!important}
+  #bar .cluster span:not(.bottle),#actions .tools .word,#actions.many .folds .tool .word{position:absolute!important;clip-path:inset(50%)!important;width:1px!important;height:1px!important;overflow:hidden!important}
   #actions .tools button,#actions .utils button{padding:0 9px}
   #actions button{height:47px}
   #folio{width:58vw}
@@ -256,7 +260,7 @@ body.reduce *,body.reduce *::before,body.reduce *::after{transition-duration:0s!
 }
 @media(max-width:820px){
   #actions .word{font-size:16px}
-  #actions .utils .word,#actions.many .word{display:none!important}
+  #actions .utils .word,#actions.many .word{position:absolute!important;clip-path:inset(50%)!important;width:1px!important;height:1px!important;overflow:hidden!important}
   #actions .folds .tool{margin-right:0}
   #actions .crease{padding-inline:12px}
   #actions,#actions>div{gap:6px}
@@ -314,8 +318,8 @@ body.reduce *,body.reduce *::before,body.reduce *::after{transition-duration:0s!
   #actions button{height:48px;padding-inline:10px;min-width:45px;gap:6px}
   #actions .utils button{min-width:46px}
   #actions.many .folds button,#actions.many .folds .tool{min-width:60px}
-  #actions .tools button:only-child .word,#actions .tools button:nth-last-child(2):first-child .word{display:inline!important}
-  #actions.full .tools .word,#actions:has(.crease:nth-of-type(3)) .crease .word{display:none!important}
+  #actions .tools button:only-child .word,#actions .tools button:nth-last-child(2):first-child .word{position:static!important;clip-path:none!important;width:auto!important;height:auto!important;overflow:visible!important}
+  #actions.full .tools .word,#actions:has(.crease:nth-of-type(3)) .crease .word{position:absolute!important;clip-path:inset(50%)!important;width:1px!important;height:1px!important;overflow:hidden!important}
   #actions button .seal{width:28px;height:28px}
   #actions .tool svg{width:21px;height:21px}
   #actions .folds button:not(.crease){margin-right:4px}
@@ -323,7 +327,7 @@ body.reduce *,body.reduce *::before,body.reduce *::after{transition-duration:0s!
   #actions .crease{padding:0 11px}
   #actions:not(:has(.tools)):has(.crease:nth-of-type(3)) .folds{grid-column:1/3}
   #actions:not(:has(.tools)):has(.crease:nth-of-type(3)) .utils{grid-column:1/3}
-  #actions:not(:has(.tools)):has(.crease:nth-of-type(3)) .utils .word{display:inline!important}
+  #actions:not(:has(.tools)):has(.crease:nth-of-type(3)) .utils .word{position:static!important;clip-path:none!important;width:auto!important;height:auto!important;overflow:visible!important}
   #liveCaption{font-size:18px;line-height:1.16;padding:5px 11px;bottom:100%;max-width:96vw}
   #toast{font-size:16px;top:calc(var(--above) + 3px)}
 }
@@ -331,16 +335,16 @@ body.reduce *,body.reduce *::before,body.reduce *::after{transition-duration:0s!
   #stats{font-size:14px!important;gap:6px!important}
   #stats span+span::before{height:10px;margin-right:2px}
   #actions.many .folds .tool{min-width:51px}
-  #actions.many .folds .tool .word{display:inline!important}
+  #actions.many .folds .tool .word{position:static!important;clip-path:none!important;width:auto!important;height:auto!important;overflow:visible!important}
   #actions .tools button{padding-inline:10px}
   #actions .crease{padding-inline:9px}
   #actions .full .tool{padding-inline:7px}
   #prompt{font-size:14px}
 }
 @media(max-width:365px){
-  #actions .tool .word,#actions.many .folds .tool .word{display:none!important}
-  #actions .crease .word{display:inline!important}
-  #actions:has(.crease:nth-of-type(3)) .crease .word{display:none!important}
+  #actions .tool .word,#actions.many .folds .tool .word{position:absolute!important;clip-path:inset(50%)!important;width:1px!important;height:1px!important;overflow:hidden!important}
+  #actions .crease .word{position:static!important;clip-path:none!important;width:auto!important;height:auto!important;overflow:visible!important}
+  #actions:has(.crease:nth-of-type(3)) .crease .word{position:absolute!important;clip-path:inset(50%)!important;width:1px!important;height:1px!important;overflow:hidden!important}
   #actions.many .folds button{min-width:48px}
   #actions button,#actions .tools button,#actions .utils button,#actions.many .tools button,#actions.many .utils button{padding-inline:8px;min-width:41px;gap:3px}
   #actions{gap:6px}#actions>div{gap:5px}
@@ -367,7 +371,7 @@ body.reduce *,body.reduce *::before,body.reduce *::after{transition-duration:0s!
 @media(max-height:480px){
   #bar{padding:max(5px,env(safe-area-inset-top)) 0 2px}
   #bar .cluster{top:max(6px,env(safe-area-inset-top));gap:4px}
-  #bar .cluster span:not(.bottle){display:none}
+  #bar .cluster span:not(.bottle){position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
   #bar .cluster button{height:36px;min-width:36px;padding:0 7px}
   #bar .cluster button svg{width:18px}
   #folio{width:55vw}
@@ -384,7 +388,8 @@ body.reduce *,body.reduce *::before,body.reduce *::after{transition-duration:0s!
   #actions{display:flex;gap:7px}
   #actions>div{gap:5px}
   #actions button,#actions.many .tools button,#actions.many .utils button{height:37px;min-width:37px;padding-inline:8px;gap:6px}
-  #actions kbd,#actions.many .word,#actions .tools .word{display:none!important}
+  #actions kbd{display:none!important}
+  #actions.many .word,#actions .tools .word{position:absolute!important;clip-path:inset(50%)!important;width:1px!important;height:1px!important;overflow:hidden!important}
   #actions .tools,#actions .utils{padding-left:0}
   #actions .word{font-size:15px}
   #actions .crease{padding-inline:9px}
@@ -401,7 +406,8 @@ body.reduce *,body.reduce *::before,body.reduce *::after{transition-duration:0s!
   #stats{font-size:12px!important}
   #stats svg{width:12px}
   #folio h1{font-size:20px}
-  #actions .word,#actions .number{display:none!important}
+  #actions .number{display:none!important}
+  #actions .word{position:absolute!important;clip-path:inset(50%)!important;width:1px!important;height:1px!important;overflow:hidden!important}
   #actions button,#actions .crease,#actions.many .tools button,#actions.many .utils button{padding-inline:6px;min-width:33px;height:34px;gap:2px}
   #actions{gap:5px}#actions>div{gap:4px}
   #actions .crease .seal{width:21px;height:21px}
@@ -425,7 +431,7 @@ body.reduce *,body.reduce *::before,body.reduce *::after{transition-duration:0s!
   #front::after{content:"";position:absolute;z-index:-1;inset:30% 0 0;background:url(../media/cover.webp) 91% 100% / cover no-repeat;mask-image:linear-gradient(transparent,black 17%)}
   .bookTitle{width:100%;top:max(4%,env(safe-area-inset-top));left:0}
   .bookTitle .eyebrow{font-size:min(3.9cqw,3cqh)}
-  .bookTitle h1{font-size:min(14cqw,14cqh);line-height:.85}
+  .bookTitle h1{font-size:min(10.55cqw,14cqh);line-height:.85}
   .bookTitle h1 br{display:none}
   .bookTitle h1 em{margin-left:.23em}
   .ornament{display:none}
@@ -517,3 +523,95 @@ body.reduce *,body.reduce *::before,body.reduce *::after{transition-duration:0s!
   #panel .links{gap:12px;font-size:15px}
   #panel .tabs button{font-size:15px}
 }
+
+/* Letterpress. A single crank drives the platen, pressman and feed. */
+.machine{width:32%;height:auto;flex:none;overflow:visible;--cycle:3.7s;align-self:center}
+.machine.running .pressBed{animation:impression var(--cycle) infinite}
+.machine.running .pullArm{animation:pull var(--cycle) infinite}
+.machine.running .flywheel{animation:spin var(--cycle) linear infinite}
+.machine.running .lift{animation:pressman var(--cycle) infinite}
+.machine.running .jog{animation:jog 1.85s ease-in-out infinite alternate}
+.machine.running .carry{animation:collect var(--cycle) infinite}
+.machine.running .prints{animation:feed var(--cycle) infinite}
+body.economy .machine *{animation-play-state:paused!important}
+@keyframes impression{0%,20%,65%,100%{transform:translateY(0)}38%,47%{transform:translateY(21px)}}
+@keyframes pull{0%,20%,65%,100%{transform:rotate(-3deg)}38%,47%{transform:rotate(-13deg)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pressman{0%,20%,65%,100%{transform:translateY(-16px)}38%,47%{transform:translateY(9px)}}
+@keyframes jog{0%{transform:translate(-7px,0) rotate(-4deg)}50%{transform:translate(0,-4px)}100%{transform:translate(7px,0) rotate(3deg)}}
+@keyframes collect{0%,40%,87%,100%{transform:translateX(0)}65%{transform:translate(-9px,-5px) rotate(4deg)}}
+@keyframes feed{0%{opacity:0;transform:translateX(-33px)}19%,54%{opacity:1;transform:none}80%,100%{opacity:0;transform:translate(22px,28px) rotate(4deg)}}
+#panel[data-page=atlas]{width:min(674px,calc(100vw - 24px))}
+#panel[data-page=atlas] #inner{padding-block:23px}
+#panel[data-page=atlas] h2{font-size:35px;margin-bottom:9px}
+.atlasIndex{font-size:16px;font-weight:700;line-height:1.2;margin:8px auto 13px}
+.streetPlan{position:relative;width:min(100%,max(360px,60dvh));max-height:none;margin:0 auto 17px;box-shadow:0 2px 0 #8c583e,0 5px 16px #51321650;outline:1px solid #9c7042}
+.streetPlan img{width:100%;height:auto;display:block;aspect-ratio:3/2}
+.streetPlan img.under{filter:grayscale(1) sepia(.42) contrast(.89);opacity:.58;mix-blend-mode:multiply}
+.streetPlan img.colour{position:absolute;inset:0}
+#panel .pin{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;width:clamp(27px,4vw,35px);height:clamp(27px,4vw,35px);border-radius:50%;font:700 15px/1 var(--body);background:#ffedc6;color:#3b2418;border:1.6px solid #673b1e;box-shadow:1px 2px #422213cf}
+#panel .pin.available{background:#b82f1c;color:#fff0cc;border-color:#5e1010}
+#panel .pin.signed{background:#163842;color:#ffcf79;border-color:#f7ca75}
+#panel .pin[aria-pressed=true],#panel .pin:focus-visible,#panel .pin:hover{background:#fcbe50;color:var(--ink);outline:2px solid #fff2b7;outline-offset:1px;box-shadow:0 0 0 5px #622517}
+.address p{max-width:26em;margin:auto;line-height:1.23;font-size:17px;text-wrap:balance}
+#panel .address .foot{margin-top:12px}
+#panel .address blockquote{max-width:25em}
+.closing{color:#902816;font:600 25px/1.14 Hand,cursive;margin:13px auto}
+@media(max-width:610px){.machine{width:35%}#panel .tabs button{font-size:15px}#panel .pin{font-size:13px}}
+
+
+@media(min-width:690px) and (min-height:615px) and (max-height:850px){
+  #panel[data-page=press] #inner,#panel[data-page=atlas] #inner{padding-block:21px}
+  #panel[data-page=press] #dialogTitle{font-size:35px;margin-bottom:8px}
+  #panel[data-page=press] .tabs,#panel[data-page=atlas] .tabs{margin:9px auto}
+  #panel[data-page=press] .purchase{min-height:71px;padding-block:6px}
+  #panel[data-page=press] .purchase small{font-size:14.5px}
+  .pressIntro{margin-bottom:10px;min-height:96px}
+  .pressIntro .machine{max-height:92px;width:25%}
+  .pressIntro p{font-size:17px}
+  #panel[data-page=press] .foot{margin-top:12px}
+  #panel[data-page=press] .foot button{min-height:41px;padding-block:7px}
+}
+@media(max-width:365px){
+  .atlasIndex{font-size:14px}
+  #panel[data-page=atlas] h2{font-size:29px}
+}
+
+
+/* Handwritten answers stay in the record even with captions off. */
+#panel .scribble{font:600 26px/1.18 Hand,cursive;margin:-5px auto 15px;color:#922714;transform:rotate(-1.5deg);text-align:center}
+#liveCaption.reply,#endCaption.reply{font:600 clamp(24px,2vw,31px)/1.14 Hand,cursive;color:#ffe3a7}
+.caption.reply b{font:700 14px/1.2 var(--body);color:#91dfd0}
+body:not(.reduce) .caption.reply{animation:write .35s ease-out both}
+@keyframes write{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@media(max-width:680px){
+  #liveCaption.reply,#endCaption.reply{font-size:22px}
+  .caption.reply b{font-size:12px}
+}
+@media(max-height:480px) and (orientation:landscape){
+  #liveCaption.reply{font-size:clamp(17px,2.2vw,21px)}
+  .caption.reply b{font-size:12px}
+}
+
+/* The type returns to the deed in reading order. */
+#endCaption+.inkNote{margin-top:10px}
+body:not(.reduce) .names.restored b{animation:retype .28s calc(.23s + var(--nth)*.06s) cubic-bezier(.23,.66,.5,1.15) both}
+@keyframes retype{from{opacity:0;transform:translateY(-13px) scale(1.7) rotate(-9deg)}65%{opacity:1;transform:scale(.96) rotate(1deg)}}
+@media(prefers-reduced-motion:reduce){.names.restored b{animation-delay:0s!important}}
+.colophon{display:flex;justify-content:center;flex-wrap:wrap;gap:0 22px}
+.impression{margin:0 auto}
+#impression{height:auto;width:min(100%,37dvh);box-shadow:0 3px 8px #3d230d54}
+#panel[data-page=bookplate] .sub{font-size:17px;margin:8px auto;max-width:380px}
+#panel[data-page=bookplate] .foot{margin-top:12px}
+#keep{text-decoration:none}
+@media(max-height:510px){#impression{width:176px}}
+
+#panel[data-page=room]{width:min(746px,calc(100vw - 26px))}
+#report{text-align:left;font-size:18px;line-height:1.28}
+#report p{font-style:italic;text-align:center;max-width:32em;margin:auto;text-wrap:balance}
+#report section{margin-top:19px}
+#report dl{margin:9px 0 0}
+#report dl div{display:grid;grid-template-columns:6em 1fr;border-block-start:1px solid var(--line);padding:6px 0;gap:8px}
+#report dt{font-weight:700;color:#752615}
+#report dd{margin:0}
+@media(max-width:520px){#report{font-size:16px}#report dl div{grid-template-columns:4.9em 1fr}}

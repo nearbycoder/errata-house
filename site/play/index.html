@@ -17,13 +17,13 @@
   <div id="backdrop"></div>
   <div id="lights" aria-hidden="true"></div>
   <div id="well"></div>
-  <canvas id="scene" role="img" aria-label="The rooms of Errata House" aria-describedby="description"></canvas>
-  <div class="visually-hidden" id="description" aria-live="polite"></div>
+  <canvas id="scene" role="img" aria-label="The rooms of Errata House. Press L for a text plan or open Hint and choose Room in words." aria-describedby="description"></canvas>
+  <div class="visually-hidden" id="description" aria-live="polite" aria-atomic="true"></div>
   <div id="hud" hidden>
     <header id="bar">
       <nav class="left cluster" aria-label="Book">
         <button type="button" data-do="pages" aria-label="Pages" title="Pages (B)"><i data-icon="pages"></i><span>Pages</span></button>
-        <button type="button" data-do="press" aria-label="Press" title="Visit the press (P)"><i data-icon="press"></i><span>Press</span><span class="bottle"><i data-icon="ink" data-size="17"></i><b id="ink">0</b></span><i id="working"></i></button>
+        <button type="button" data-do="press" title="Visit the press (P)"><i data-icon="press"></i><span id="visitPress">Press</span><span class="bottle"><i data-icon="ink" data-size="17"></i><b id="ink">0</b></span><span id="currency" class="visually-hidden">ink</span><i id="working"></i></button>
       </nav>
       <div id="folio">
         <div id="series" class="eyebrow"></div>
@@ -31,7 +31,7 @@
         <div id="stats"></div>
       </div>
       <nav class="right cluster" aria-label="Game">
-        <button data-do="guide" aria-label="How to play" title="How to play (G)"><i data-icon="guide"></i><span>Guide</span></button>
+        <button data-do="guide" aria-label="Guide to playing" title="How to play (G)"><i data-icon="guide"></i><span>Guide</span></button>
         <button data-do="mute" title="Mute (M)" aria-label="Mute"><i data-icon="sound"></i></button>
         <button data-do="pause" aria-label="Pause" title="Pause (Escape)"><i data-icon="pause"></i></button>
       </nav>

@@ -49,6 +49,10 @@ try {
     if (method === 'pad') await tap(0)
     await page.waitForTimeout(700)
     assert.deepEqual((await state()).slice(0, 4), [0, 34, 1, 0])
+    if (method === 'touch') {
+      await page.locator('#liveCaption.reply').waitFor({ timeout: 6500 })
+      assert.match(await page.locator('#liveCaption.reply').textContent(), /You missed a bit/)
+    }
     assert.deepEqual(errors, [])
     console.log(method, 'opened from empty save, caption, first fold, persisted')
     await page.close()

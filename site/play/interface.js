@@ -1,5 +1,6 @@
 import { icon } from '../icons.js'
-import { adjacent, pressed } from './core.js'
+import { pressed } from './core.js'
+import { sayWhere } from './room.js'
 import { pageOf, lettersOf, seriesOf, stamp, titleOf } from './story.js'
 
 export const $ = q => document.querySelector(q)
@@ -11,27 +12,10 @@ export const text = (q, t) => {
 }
 const modes = ['#ad341c', '#136363', '#7e3359']
 const letters = 'ABC'
-const step = ['up', 'right', 'down', 'left']
 const button = (act, caption, key, symbol, off = false, toggle, extra = '') =>
-  `<button data-do="${act}" title="${caption} (${key})" aria-label="${caption}" ${off ? 'disabled' : ''}
+  `<button data-do="${act}" title="${caption} (${key})" ${off ? 'disabled' : ''}
     ${toggle === undefined ? '' : `aria-pressed="${toggle}"`}
-    class="tool ${toggle ? 'active' : ''}">${symbol.length === 1 ? `<span class="toolmark">${symbol}</span>` : icon(symbol, 19)}<span class="word">${caption}</span>${extra}<kbd>${key}</kbd></button>`
-const symbol = q => String.fromCharCode(65 + q % 11) + (Math.floor(q / 11) + 1)
-
-export function sayWhere (s) {
-  const here = [`Square ${symbol(s.hero)}.`]
-  const exits = step.filter((_, i) => s.floor[adjacent(s.hero, i)])
-  here.push(exits.length ? 'Walk ' + exits.join(', ') + '.' : 'No walkable neighbours.')
-  if (s.floor[s.hero] >= 2 && s.floor[s.hero] <= 4) here.push('Riding fold ' + letters[s.floor[s.hero] - 2] + '.')
-  if (s.slip >= 0) here.push('Hidden. Slip to ' + symbol(s.slip) + '.')
-  if (s.red >= 0) here.push('Pencil ' + symbol(s.red) + (s.willMove ? ', moves next.' : '.'))
-  if (!s.flower) here.push('Flower ' + symbol(s.paper.indexOf('*')) + '.')
-  for (let i = 0; i < lettersOf(s.page).length; i++) {
-    if (!pressed(s.letters, i)) here.push(lettersOf(s.page)[i] + ' at ' + symbol(s.paper.indexOf(String(i + 1))) + '.')
-  }
-  here.push(`Door ${symbol(s.door)}, ${s.ready ? 'open' : 'closed'}.`)
-  return here.join(' ')
-}
+    class="tool ${toggle ? 'active' : ''}">${symbol.length === 1 ? `<span class="toolmark" aria-hidden="true">${symbol}</span>` : icon(symbol, 19)}<span class="word" id="cmd-${act}">${caption}</span>${extra}<kbd id="key-${act}">${key}</kbd></button>`
 
 export function money (s) {
   text('#ink', s.ink)
@@ -62,7 +46,7 @@ export function advice (s, control) {
   }
   if (s.page === 0 && s.folds) tip = 'Walk across the orange paper to M, then the door.'
   if (s.page === 0 && s.floor[s.hero] === 2 && !s.folds) tip = 'Hold on to your scarf. Fold A to ride across!'
-  if (s.page === 1 && s.folds) tip = 'Take A upstairs. Ride back down to reach the door.'
+  if (s.page === 1 && s.folds) tip = 'Take the letter upstairs, then follow the path to the door.'
   if (s.page === 2 && s.slip >= 0) tip = 'You’re hidden. Slip to the other §.'
   if (s.page === 5 && s.red < 0) tip = 'Seal broken. Reach V, then the arch.'
   if (!left.length) {
@@ -112,12 +96,12 @@ export function status (s, book, control, method) {
     const back = pressed(s.folds, i)
     const locked = book.act(8 + i, true).ok < 1
     const name = (back ? 'Unfold ' : 'Fold ') + letters[i]
-    return `<button data-do="fold-${i}" data-seal="${i}" style="--colour:${modes[i]}" title="${name} (${i + 1})${locked ? ' · Clear the landing first' : ''}" aria-label="${name}" aria-pressed="${back}"
+    return `<button data-do="fold-${i}" data-seal="${i}" style="--colour:${modes[i]}" title="${name} (${i + 1})${locked ? ' · Clear the landing first' : ''}" aria-pressed="${back}"
       class="crease ${i === selected ? 'chosen' : ''} ${locked ? 'locked' : ''}">
-      <span class="word">${back ? 'Unfold' : 'Fold'}</span><span class="seal">${letters[i]}</span>
-      ${locked ? icon('lock', 15) : back ? icon('check', 15) : ''}<kbd>${i + 1}</kbd></button>`
+      <span class="word" id="which-${i}">${back ? 'Unfold' : 'Fold'}</span><span class="seal" id="mark-${i}">${letters[i]}</span>
+      ${locked ? icon('lock', 15) : back ? icon('check', 15) : ''}<kbd id="number-${i}">${i + 1}</kbd></button>`
   }).join('')
-  const tools = (s.tools & 1 ? button('dash', 'Dash', 'X', 'dash', !s.dashLeft, dash, `<b class="number">${s.dashLeft}</b>`) : '') +
+  const tools = (s.tools & 1 ? button('dash', 'Dash', 'X', 'dash', !s.dashLeft, dash, `<b class="number" id="charges">${s.dashLeft}</b>`) : '') +
     (s.slip >= 0 ? button('slip', 'Slip', 'E', '§') : '') +
     (s.red >= 0 && s.tools & 2 ? button('comma', 'Comma', 'C', ',', !s.commaLeft) : '') +
     (s.red >= 0 ? button('wait', 'Wait', '.', 'wait') : '')
