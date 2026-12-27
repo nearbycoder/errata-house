@@ -10,7 +10,10 @@
     "test": "tools/blood test && npm run build && node --test tests/*.test.js",
     "check": "tools/blood check && tools/blood lint",
     "serve": "node tools/serve.js",
-    "test:browser": "node tests/browser.js"
+    "test:browser": "node tests/browser.js",
+    "test:entrance": "node tests/entrance.js",
+    "test:editions": "node tests/editions.js",
+    "test:journey": "node tests/journey.js"
   },
   "devDependencies": {
     "playwright": "^1.66.1"
