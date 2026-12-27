@@ -10,7 +10,8 @@ const types = {
   '.js': 'text/javascript; charset=utf-8', '.woff2': 'font/woff2',
   '.wasm': 'application/wasm', '.svg': 'image/svg+xml', '.webp': 'image/webp',
   '.mp3': 'audio/mpeg', '.mp4': 'video/mp4', '.vtt': 'text/vtt; charset=utf-8',
-  '.json': 'application/json', '.pdf': 'application/pdf', '.txt': 'text/plain; charset=utf-8'
+  '.json': 'application/json', '.pdf': 'application/pdf', '.txt': 'text/plain; charset=utf-8',
+  '.png': 'image/png', '.webmanifest': 'application/manifest+json'
 }
 
 export async function serve (port = 0) {
