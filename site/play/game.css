@@ -436,6 +436,10 @@ body.reduce *,body.reduce *::before,body.reduce *::after{transition-duration:0s!
   .bookTitle h1 em{margin-left:.23em}
   .ornament{display:none}
 }
+@media(max-aspect-ratio:1/1) and (min-height:481px){
+  /* In portrait the cover fills the jacket. Skip the hidden landscape. */
+  #jacket{background-image:none}
+}
 @media(max-aspect-ratio:3/4) and (min-height:481px){
   #front::after{inset:33% 0 0;background-position:87% 100%;mask-image:linear-gradient(transparent,black 12%)}
   .bookTitle h1 br{display:block}

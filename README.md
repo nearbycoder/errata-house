@@ -72,6 +72,7 @@ npm run test:entrance
 npm run test:browser
 npm run test:site
 npm run test:layout
+npm run test:render
 npm run test:access
 npm run test:workshop
 npm run test:sound

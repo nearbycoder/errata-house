@@ -233,6 +233,8 @@ function begin (p, retry = false) {
   if (deliveries > 0 || earned > 0) {
     note('While you were away · ' + [earned > 0 && earned + ' ink bottled', deliveries > 0 && deliveries.toLocaleString('en') + ' maps sent'].filter(Boolean).join(' · '), 3900)
     earned = deliveries = 0
+  } else if (p === undefined && method === 'pad' && !settings.mute && music.ctx?.state === 'suspended') {
+    note('Tap or press a key to enable sound in this browser.', 3600)
   }
 }
 

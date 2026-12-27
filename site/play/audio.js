@@ -37,10 +37,19 @@ export class Orchestra {
           this[name] = ctx.createGain()
           this[name].connect(ctx.destination)
         }
+        // A controller can open the book without unlocking Web Audio.
+        // Start only the current room's score when the browser grants audio.
+        ctx.addEventListener('statechange', () => {
+          if (ctx.state === 'running' && !this.inactive && this.page !== undefined) this.tune(this.page)
+        })
         this.levels()
         if (!this.options.mute) effects.forEach(name => this.load(name))
       }
-      if (!document.hidden && this.ctx.state !== 'running') this.ctx.resume().catch(() => {})
+      if (!document.hidden && this.ctx.state !== 'running' &&
+          (!this.tried || navigator.userActivation?.hasBeenActive !== false)) {
+        this.tried = true
+        this.ctx.resume().catch(() => {})
+      }
     } catch { /* Captions and visual cues are independent of Web Audio. */ }
   }
 
@@ -80,7 +89,7 @@ export class Orchestra {
 
   async tune (page) {
     this.page = page
-    if (!this.ctx || this.options.mute || !this.options.music) return
+    if (this.ctx?.state !== 'running' || this.options.mute || !this.options.music) return
     const next = page >= 16 ? (page - 15) % 3 : Math.min(2, Math.floor(page / 4)) % 3
     const name = beds[next]
     if (this.track === name) return
@@ -98,10 +107,12 @@ export class Orchestra {
   }
 
   async sound (name, volume = 0.75, speed = 1) {
-    if (!this.ctx || this.options.mute || !this.options.effects || this.inactive) return
+    // A suspended context freezes its clock. Scheduling footsteps on it
+    // would play every missed step at once on the first click.
+    if (this.ctx?.state !== 'running' || this.options.mute || !this.options.effects || this.inactive) return
     if (name === 'walk') name = ['tap', 'tap2', 'tap3'][this.stepIndex++ % 3]
     const b = await this.load(name)
-    if (b && !this.inactive) this.source(b, this.effects, volume, speed, false)
+    if (b && !this.inactive && this.ctx.state === 'running' && !this.options.mute) this.source(b, this.effects, volume, speed, false)
   }
 
   silence () {
@@ -119,12 +130,12 @@ export class Orchestra {
   async annotate (id, line, reply) {
     this.silence()
     const token = this.sequence
-    const speak = !this.options.mute && this.options.voice && this.ctx && !this.inactive
+    const speak = !this.options.mute && this.options.voice && this.ctx?.state === 'running' && !this.inactive
     const minTime = Math.max(2800, line.length * 67)
     const b = speak ? await Promise.race([this.load('voice-' + id), new Promise(resolve => setTimeout(resolve, 2500))]) : null
     if (token !== this.sequence) return
     if (this.options.captions) this.caption(line)
-    if (b && !this.inactive) {
+    if (b && !this.inactive && this.ctx.state === 'running' && !this.options.mute && this.options.voice) {
       const active = this.speaker = this.source(b, this.dialogue, 1, 1, false)
       this.levels()
       active.src.onended = () => {
