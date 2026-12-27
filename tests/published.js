@@ -16,7 +16,8 @@ const types = {
   '.css': ['text/css'], '.html': ['text/html'], '.webp': ['image/webp'],
   '.mp3': ['audio/mpeg', 'audio/mp3'], '.mp4': ['video/mp4'], '.vtt': ['text/vtt'],
   '.woff2': ['font/woff2', 'application/font-woff2'], '.svg': ['image/svg+xml'],
-  '.pdf': ['application/pdf'], '.txt': ['text/plain']
+  '.pdf': ['application/pdf'], '.txt': ['text/plain'],
+  '.png': ['image/png'], '.webmanifest': ['application/manifest+json']
 }
 const failed = []
 let length = 0
