@@ -1,0 +1,16 @@
+#!/bin/sh
+# Use a check-out specific store even if another Blood project is building nearby.
+set -eu
+root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
+cd "$root/engine"
+cache="${XDG_CACHE_HOME:-$HOME/.cache}/errata-house/$(printf %s "$root" | cksum | cut -d" " -f1)"
+export BLOOD_DB="$cache/db"
+export BLOOD_CACHE_DIR="$cache/cache"
+export XDG_CACHE_HOME="$cache"
+export BLOOD_DAEMON=0
+mkdir -p "$XDG_CACHE_HOME"
+if [ -z "${BLOOD_BIN:-}" ]; then
+  BLOOD_BIN="$HOME/.blood/toolchains/v0.0.24/blood"
+  if ! [ -x "$BLOOD_BIN" ]; then BLOOD_BIN=blood; fi
+fi
+exec "$BLOOD_BIN" --db "$BLOOD_DB" "$@"

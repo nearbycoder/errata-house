@@ -1,0 +1,146 @@
+namespace errata
+
+priv const AREA: i32 = 77
+priv const WIDTH: i32 = 11
+
+priv fn bit(n: i32) -> i32 { 1 << n }
+
+priv fn flag(b: bool) -> i32 { if b { 1 } else { 0 } }
+
+priv fn neighbour(square: i32, d: i32) -> i32 {
+    if square < 0 || square >= AREA { return -1 }
+    match d {
+        0 if square >= WIDTH => square - WIDTH,
+        1 if square % WIDTH < 10 => square + 1,
+        2 if square < 66 => square + WIDTH,
+        3 if square % WIDTH > 0 => square - 1,
+        _ => -1
+    }
+}
+
+priv fn reflect(square: i32, hinge: i32) -> i32 {
+    if square < 0 || square >= AREA { return -1 }
+    let x = square % WIDTH
+    let y = square / WIDTH
+    if hinge > 0 {
+        x = 2 * hinge - 1 - x
+    } else {
+        y = -2 * hinge - 1 - y
+    }
+    if x < 0 || y < 0 || x > 10 || y > 6 { return -1 }
+    y * WIDTH + x
+}
+
+priv struct Surface {
+    // 0 air, 1 body of page, 2..4 moving leaves, 5 overprinted paper.
+    floor: [i32; 77] = [0; 77]
+    origin: i32 = -1
+    direction: i32 = 0
+    valid: bool = true
+}
+
+priv fn surface(p: Page, folds: i32, tools: i32) -> Surface {
+    let s = Surface { origin: p.nozzle, direction: p.aim }
+    for i in 0..77 {
+        let ch = p.paper[i]
+        if ch == ' ' || (ch >= 'a' && ch <= 'c') { continue }
+        if ch == '=' || ch == '+' {
+            let needed = if ch == '=' { 4 } else { 8 }
+            if tools & needed != 0 { s.floor[i] = 5 }
+        } else { s.floor[i] = 1 }
+    }
+    for i in 0..77 {
+        let ch = p.paper[i]
+        if ch < 'a' || ch > 'c' { continue }
+        let k = ch - 'a'
+        let q = i.to_i32()
+        let hinge = p.hinges[k.to_u64()]
+        if folds & bit(k) != 0 {
+            q = reflect(q, hinge)
+            if i.to_i32() == p.nozzle {
+                s.origin = q
+                if (hinge > 0) == (p.aim % 2 == 1) { s.direction = (p.aim + 2) % 4 }
+            }
+        }
+        if q < 0 || s.floor[q.to_u64()] >= 2 && s.floor[q.to_u64()] <= 4 {
+            s.valid = false
+            return s
+        }
+        s.floor[q.to_u64()] = 2 + k
+    }
+    s
+}
+
+priv fn carried(s: Surface, q: i32, k: i32, hinge: i32) -> i32 {
+    if q >= 0 && s.floor[q.to_u64()] == 2 + k { reflect(q, hinge) } else { q }
+}
+
+priv fn in_jet(s: Surface, q: i32) -> bool {
+    if s.origin < 0 || q < 0 { return false }
+    match s.direction {
+        0 => q % WIDTH == s.origin % WIDTH && q < s.origin,
+        1 => q / WIDTH == s.origin / WIDTH && q > s.origin,
+        2 => q % WIDTH == s.origin % WIDTH && q > s.origin,
+        _ => q / WIDTH == s.origin / WIDTH && q < s.origin
+    }
+}
+
+priv fn margin(p: Page, q: i32) -> bool { q >= 0 && (p.north == q || p.south == q) }
+
+priv fn passage(p: Page, q: i32) -> i32 {
+    if q == p.north { return p.south }
+    if q == p.south { return p.north }
+    -1
+}
+
+// A deterministic breadth-first chase. The found route carries its first step,
+// so a preview uses exactly the same tie breaking as a committed move.
+priv fn pursue(p: Page, s: Surface, red: i32, target: i32) -> i32 {
+    if red < 0 || red == target || margin(p, target) { return red }
+    let queue: [i32; 77] = [0; 77]
+    let first: [i32; 77] = [-1; 77]
+    let head: u64 = 0
+    let tail: u64 = 1
+    queue[0] = red
+    first[red.to_u64()] = red
+    while head < tail {
+        let q = queue[head]
+        head += 1
+        for dir in 0..4 {
+            let to = neighbour(q, dir.to_i32())
+            if to < 0 || margin(p, to) { continue }
+            let j = to.to_u64()
+            if s.floor[j] == 0 || first[j] != -1 { continue }
+            first[j] = if q == red { to } else { first[q.to_u64()] }
+            if to == target { return first[j] }
+            queue[tail] = to
+            tail += 1
+        }
+    }
+    red
+}
+
+test "reflection preserves the row or column and is involutive" {
+    assert reflect(3, 4) == 4
+    assert reflect(27, -3) == 38
+    for k in 1..11 {
+        for q in 0..77 {
+            let a = k.to_i32()
+            let x = q.to_i32()
+            let h = reflect(x, a)
+            let v = reflect(x, -a)
+            if h >= 0 { assert reflect(h, a) == x }
+            if v >= 0 { assert reflect(v, -a) == x }
+        }
+    }
+}
+
+test "moving paper changes collisions" {
+    let p = page_for(0)
+    let open = surface(p, 0, 0)
+    let shut = surface(p, 1, 0)
+    assert open.floor[24] == 2
+    assert shut.floor[24] == 0
+    assert open.floor[29] == 0
+    assert shut.floor[29] == 2
+}

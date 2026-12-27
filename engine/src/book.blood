@@ -1,0 +1,203 @@
+namespace errata
+
+// Public ABI. See docs/engine.md for action numbers and the view layout.
+// All rules, including previews, operate on the very same 64-word record.
+priv const PAGE: u64 = 0
+priv const HERO: u64 = 1
+priv const FOLDS: u64 = 2
+priv const SORTS: u64 = 3
+priv const RED: u64 = 4
+priv const TURN: u64 = 5
+priv const STUN: u64 = 6
+priv const DASHES: u64 = 7
+priv const COMMA: u64 = 8
+priv const SHIELD: u64 = 9
+priv const FLOWER: u64 = 10
+priv const STATUS: u64 = 11
+priv const CAUSE: u64 = 12
+priv const FLIPS: u64 = 13
+
+@export("eh_open")
+pub fn begin(mut b: [i32], n: i32) -> i32 {
+    if b.len() < 64 || !unlocked(b, n) { return 0 }
+    let p = page_for(n)
+    for i in 0..16 { b[i] = 0 }
+    b[PAGE] = n
+    b[HERO] = p.start
+    b[RED] = p.editor
+    1
+}
+
+@export("eh_valid")
+pub fn valid(b: [i32]) -> i32 {
+    if b.len() < 64 || !unlocked(b, b[PAGE]) { return 0 }
+    let maxes: [i32; 32] = [
+        31, 76, 7, 3, 76, 9999999, 6, 2,
+        1, 1, 1, 2, 3, 9999999, 11, 7,
+        65535, 65535, 255, 999, 29999, 99999999, 3, 65535,
+        65535, 65535, 65535, 65535, 99999999, 2, 999999, 32,
+    ]
+    for i in 0..32 {
+        if b[32 + i] < 0 || b[32 + i] > 9999999 { return 0 }
+        if b[i] > maxes[i] || b[i] < (if i == RED { -1 } else { 0 }) { return 0 }
+    }
+    for i in 0..16 {
+        let j = i.to_i32()
+        if b[DONE] & bit(j) != 0 && !unlocked(b, j) { return 0 }
+    }
+    if b[FLOWERS] & b[DONE] != b[FLOWERS] { return 0 }
+    if b[PLATES] & b[DONE] != b[PLATES] || b[PROOFS] & b[PLATES] != b[PROOFS] { return 0 }
+    if b[NIGHT_FLOWERS] & b[PROOFS] != b[NIGHT_FLOWERS] { return 0 }
+    if b[GOLD] & b[FLOWERS] != b[GOLD] || b[NIGHT_GOLD] & b[NIGHT_FLOWERS] != b[NIGHT_GOLD] { return 0 }
+    let p = page_for(b[PAGE])
+    for i in 0..3 {
+        if p.hinges[i] == 0 && b[FOLDS] & bit(i.to_i32()) != 0 { return 0 }
+    }
+    let s = surface(p, b[FOLDS], b[TOOLS])
+    if !s.valid || s.floor[b[HERO].to_u64()] == 0 { return 0 }
+    if b[RED] >= 0 && s.floor[b[RED].to_u64()] == 0 { return 0 }
+    1
+}
+
+priv fn ready(p: Page, b: [i32]) -> bool {
+    b[SORTS] == p.required && (!p.seal || b[RED] == -1) && b[FOLDS] & p.join == p.join
+}
+
+priv fn dashes(b: [i32]) -> i32 {
+    flag(b[TOOLS] & 1 != 0) + flag(b[TOOLS] & 16 != 0) - b[DASHES]
+}
+
+priv fn due(b: [i32], pace: i32, code: i32) -> bool {
+    if pace == 2 { return code == 13 && b[STUN] == 0 }
+    b[STUN] == 0 && b[TURN] % (if pace == 1 { 3 } else { 2 }) == 0
+}
+
+priv fn mark(mut b: [i32], what: i32) {
+    if b[TOOLS] & 32 != 0 && b[SHIELD] == 0 {
+        b[SHIELD] = 1
+        b[STUN] = 4
+    } else {
+        b[STATUS] = 2
+        b[CAUSE] = what
+    }
+}
+
+priv fn resolve(mut b: [i32], p: Page, s: Surface, pace: i32, code: i32) {
+    b[TURN] += 1
+    let q = b[HERO]
+    let ch = p.paper[q.to_u64()]
+    if in_jet(s, b[RED]) { b[RED] = -1 }
+    if in_jet(s, q) && !margin(p, q) {
+        mark(mut b, 2)
+        if b[STATUS] == 2 { return }
+    }
+    if ch == '1' { b[SORTS] |= 1 }
+    if ch == '2' { b[SORTS] |= 2 }
+    if ch == '*' { b[FLOWER] = 1 }
+
+    if due(b, pace, code) { b[RED] = pursue(p, s, b[RED], q) }
+    if in_jet(s, b[RED]) { b[RED] = -1 }
+    if b[RED] == q && b[STUN] == 0 && !margin(p, q) {
+        mark(mut b, 1)
+        if b[STATUS] == 2 { return }
+    }
+    if b[STUN] > 0 { b[STUN] -= 1 }
+    if q == p.exit && ready(p, b) {
+        b[STATUS] = 1
+        bind_page(mut b)
+    }
+}
+
+@export("eh_act")
+pub fn act(mut b: [i32], code: i32, pace: i32) -> i32 {
+    if b.len() < 64 || b[STATUS] != 0 || code < 0 || code > 13 { return 0 }
+    let p = page_for(b[PAGE])
+    let s = surface(p, b[FOLDS], b[TOOLS])
+    if code < 8 {
+        let to = neighbour(b[HERO], code % 4)
+        if code >= 4 {
+            if dashes(b) <= 0 { return -2 }
+            to = neighbour(to, code % 4)
+        }
+        if to < 0 || s.floor[to.to_u64()] == 0 { return -1 }
+        if code >= 4 { b[DASHES] += 1 }
+        b[HERO] = to
+    } else if code < 11 {
+        let k = code - 8
+        let hinge = p.hinges[k.to_u64()]
+        if hinge == 0 { return 0 }
+        let mask = b[FOLDS] ^ bit(k)
+        let landing = surface(p, mask, b[TOOLS])
+        if !landing.valid { return -3 }
+        b[HERO] = carried(s, b[HERO], k, hinge)
+        b[RED] = carried(s, b[RED], k, hinge)
+        b[FOLDS] = mask
+        b[FLIPS] += 1
+        s = landing
+    } else if code == 11 {
+        let to = passage(p, b[HERO])
+        if to < 0 { return -4 }
+        b[HERO] = to
+    } else if code == 12 {
+        if b[COMMA] != 0 || b[TOOLS] & 2 == 0 { return -5 }
+        b[COMMA] = 1
+        b[STUN] = 6
+    }
+    resolve(mut b, p, s, pace, code)
+    1
+}
+
+// Produce an immutable render snapshot in a separate host allocation.
+@export("eh_view")
+pub fn board(b: [i32], mut out: [i32], pace: i32) -> i32 {
+    if b.len() < 64 || out.len() < 182 { return 0 }
+    let p = page_for(b[PAGE])
+    let s = surface(p, b[FOLDS], b[TOOLS])
+    for i in 0..77 {
+        out[i] = p.paper[i]
+        out[77 + i] = s.floor[i]
+    }
+    for i in 0..3 { out[154 + i] = p.hinges[i] }
+    out[157] = p.exit
+    out[158] = p.required
+    out[159] = s.origin
+    out[160] = s.direction
+    out[161] = flag(p.seal)
+    out[162] = p.join
+    out[163] = flag(ready(p, b))
+    out[164] = pursue(p, s, b[RED], b[HERO])
+    out[165] = passage(p, b[HERO])
+    out[166] = workers(b)
+    out[167] = rate(b)
+    out[168] = dashes(b)
+    out[169] = flag(b[TOOLS] & 2 != 0 && b[COMMA] == 0)
+    out[170] = flag(pace < 2 && b[STUN] == 0 && (b[TURN] + 1) % (if pace == 1 { 3 } else { 2 }) == 0)
+    out[171] = count(b[FLOWERS])
+    out[172] = count(b[DONE])
+    out[173] = p.north
+    out[174] = p.south
+    out[175] = flag(b[TOOLS] & 32 != 0 && b[SHIELD] == 0)
+    out[176] = par(b[PAGE])
+    out[177] = b[32 + b[PAGE].to_u64()]
+    out[178] = batch(b)
+    out[179] = count(b[PROOFS])
+    out[180] = count(b[GOLD]) + count(b[NIGHT_GOLD])
+    out[181] = count(b[FLOWERS]) + count(b[NIGHT_FLOWERS])
+    1
+}
+
+test "book opens with later pages locked" {
+    let b: [i32; 64] = [0; 64]
+    assert begin(mut b, 1) == 0
+    assert begin(mut b, 0) == 1
+    assert valid(b) == 1
+    let out: [i32; 182] = [0; 182]
+    assert board(b, mut out, 0) == 1
+    assert out[154] == 5
+    assert act(mut b, 8, 0) == 1
+    assert b[FOLDS] == 1
+    assert act(mut b, 8, 0) == 1
+    assert b[FOLDS] == 0
+    assert act(mut b, 9, 0) == 0
+    assert b[TURN] == 2
+}

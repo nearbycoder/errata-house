@@ -1,0 +1,10 @@
+.studio/
+node_modules/
+engine/.blood/
+engine/out/
+test-results/
+playwright-report/
+*.log
+*.dat
+*.wav
+.DS_Store

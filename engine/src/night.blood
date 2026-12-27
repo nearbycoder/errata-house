@@ -1,0 +1,89 @@
+namespace errata
+
+// Transfer the engraved plate to the other side of the paper. The editor's
+// marks, the runner and both sorts are reset by hand for each new printing.
+priv fn reverse_column(q: i32) -> i32 {
+    if q < 0 { return -1 }
+    q + 10 - 2 * (q % WIDTH)
+}
+
+priv fn page_for(n: i32) -> Page {
+    if n < 16 { return daylight(n) }
+    let p = daylight(n - 16)
+    // In the original plate's coordinates: start, door, sorts, flower,
+    // Redactor, and the set of creases which must be bound at the exit.
+    let places: [i32; 7] = match n {
+        16 => [20, 34, 58, 62, 18, 37, 1],
+        17 => [9, 4, 67, 62, 23, -1, 1],
+        18 => [20, 2, 56, 74, 14, -1, 2],
+        19 => [8, 68, 1, 63, 19, 61, 3],
+        20 => [75, 2, 56, 8, 68, -1, 2],
+        21 => [19, 3, 69, 62, 5, 46, 0],
+        22 => [13, 67, 9, 72, 24, -1, 0],
+        23 => [8, 1, 56, 72, 46, 53, 1],
+        24 => [7, 12, 71, 56, 9, -1, 2],
+        25 => [19, 45, 12, 75, 7, 14, 0],
+        26 => [9, 56, 64, 2, 70, 63, 1],
+        27 => [5, 71, 1, 9, 68, 74, 3],
+        28 => [9, 67, 45, 76, 6, -1, 0],
+        29 => [75, 12, 56, 9, 43, 46, 0],
+        30 => [8, 67, 12, 71, 20, -1, 6],
+        _ => [16, 69, 2, 72, 64, 40, 7]
+    }
+    let marks: [i32; 6] = ['S', 'D', '1', '2', '*', 'R']
+    for i in 0..77 {
+        for ch in marks {
+            if p.paper[i] == ch { p.paper[i] = '.' }
+        }
+    }
+    for j in 0..6 {
+        if places[j] < 0 { continue }
+        let i = places[j].to_u64()
+        assert p.paper[i] == '.'
+        p.paper[i] = marks[j]
+    }
+    for y in 0..7 {
+        for x in 0..5 {
+            let l = y * 11 + x
+            let r = y * 11 + 10 - x
+            let v = p.paper[l]
+            p.paper[l] = p.paper[r]
+            p.paper[r] = v
+        }
+    }
+    for i in 0..3 {
+        if p.hinges[i] > 0 { p.hinges[i] = 11 - p.hinges[i] }
+    }
+    p.north = reverse_column(p.north)
+    p.south = reverse_column(p.south)
+    p.nozzle = reverse_column(p.nozzle)
+    if p.aim % 2 == 1 { p.aim = (p.aim + 2) % 4 }
+    p.start = reverse_column(places[0])
+    p.exit = reverse_column(places[1])
+    p.required = 3
+    p.editor = reverse_column(places[5])
+    p.join = places[6]
+    p
+}
+
+test "all plates have a floor and distinct endpoints" {
+    for i in 0..32 {
+        let p = page_for(i.to_i32())
+        let s = surface(p, 0, 0)
+        assert s.valid
+        assert s.floor[p.start.to_u64()] == 1
+        assert s.floor[p.exit.to_u64()] == 1
+        assert p.exit != p.start
+        assert !in_jet(s, p.start)
+        for k in 0..8 {
+            let g = surface(p, k.to_i32(), 12)
+            if !g.valid { continue }
+            for j in 0..77 {
+                let ch = p.paper[j]
+                if ch != ' ' && (ch < 'a' || ch > 'c') && ch != '=' && ch != '+' {
+                    assert g.floor[j] == 1
+                }
+            }
+        }
+    }
+}

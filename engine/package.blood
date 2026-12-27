@@ -1,0 +1,4 @@
+Package {
+    name: "errata"
+    ffi: Ffi { symbols: ["eh_*"] }
+}
