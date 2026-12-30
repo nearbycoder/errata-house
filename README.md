@@ -39,7 +39,7 @@ Try taking **M, the flower and the door in ten turns** on the very first page. F
 
 In menus, use Tab or arrows and Enter. On a controller, move with the stick or D-pad, or advance between controls with the bumpers. A browser may need a click, tap or key before it allows audio.
 
-Settings include captions, separate volume controls, mute, high contrast, reduced motion, low power mode, fold outlines and three pursuit settings. Losing focus pauses play. The local book is saved after moves, including the undo history, under `errata-house.book.v1`. Website secrets use `errata-house.bookmarks.v1`. With storage blocked, play still works for the current visit. If another tab writes a newer save, the old copy becomes temporary and offers to load the latest one. There is no account, tracking script or remote generation.
+Settings include captions, separate volume controls, mute, high contrast, reduced motion, low power mode, fold outlines and three pursuit settings. Losing focus pauses play. The local book is saved after moves, including the undo history, under `errata-house.book.v1`. Website secrets use `errata-house.bookmarks.v1`. With storage blocked, play still works for the current visit. If another tab writes a newer save, the old copy becomes temporary and offers to load the latest one. There is no remote generation. No accounts, cookies or player tracking. The website counts visitors, page views and play clicks anonymously.
 
 ## Run locally
 

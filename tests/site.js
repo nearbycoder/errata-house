@@ -24,6 +24,8 @@ async function visit (phone = false) {
   p.on('pageerror', e => errors.push(String(e)))
   p.on('response', r => {
     // WebKit exposes object URLs created by the native video player.
+    // The front page counts visits at bloodhog.com.
+    if (r.url().startsWith('https://app.bloodhog.com/')) return
     const local = r.url().startsWith(url) || r.url().startsWith('blob:' + new URL(url).origin + '/')
     if (r.status() >= 400 || !local) errors.push(r.status() + ' ' + r.url())
   })
