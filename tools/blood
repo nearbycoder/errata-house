@@ -10,7 +10,7 @@ export XDG_CACHE_HOME="$cache"
 export BLOOD_DAEMON=0
 mkdir -p "$XDG_CACHE_HOME"
 if [ -z "${BLOOD_BIN:-}" ]; then
-  BLOOD_BIN="$HOME/.blood/toolchains/v0.0.24/blood"
+  BLOOD_BIN="$HOME/.blood/toolchains/v0.0.28/blood"
   if ! [ -x "$BLOOD_BIN" ]; then BLOOD_BIN=blood; fi
 fi
 exec "$BLOOD_BIN" --db "$BLOOD_DB" "$@"

@@ -53,7 +53,7 @@ Open [the local project page](http://127.0.0.1:4173/errata-house/) or [go straig
 
 ### Rebuild the rules
 
-Install [Blood](https://blood-lang.org/) **0.0.24** and use a POSIX shell. The wrapper prefers `~/.blood/toolchains/v0.0.24/blood`, then `blood` on your path. Set `BLOOD_BIN` to an absolute path to select a different installation. It uses an isolated compiler store per checkout.
+Install [Blood](https://blood-lang.org/) **0.0.28** and use a POSIX shell. The wrapper prefers `~/.blood/toolchains/v0.0.28/blood`, then `blood` on your path. Set `BLOOD_BIN` to an absolute path to select a different installation. It uses an isolated compiler store per checkout.
 
 ```sh
 npm ci

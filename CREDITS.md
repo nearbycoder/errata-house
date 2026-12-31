@@ -26,6 +26,6 @@ All fonts are local Latin WOFF2 files from Fontsource and licensed under the SIL
 
 ## Toolchain
 
-[Blood 0.0.24](https://blood-lang.org/) compiled the game to WebAssembly. The [Blood runtime license](site/licenses/blood.txt) is MIT, copyright 2026 Anomaly. Its WebAssembly math implementation credits [musl](https://musl.libc.org/), copyright 2005–2020 Rich Felker and contributors, under the [MIT License](site/licenses/musl.txt).
+[Blood 0.0.28](https://blood-lang.org/) compiled the game to WebAssembly. The [Blood runtime license](site/licenses/blood.txt) is MIT, copyright 2026 Anomaly. Its WebAssembly math implementation credits [musl](https://musl.libc.org/), copyright 2005–2020 Rich Felker and contributors, under the [MIT License](site/licenses/musl.txt).
 
 Development and asset processing use Node.js, Playwright, axe-core, @napi-rs/canvas, FFmpeg with libx264, ImageMagick, Python, FontTools, Brotli and ReportLab. Only static web files are distributed on Pages. The tools do not run in the deployed game.

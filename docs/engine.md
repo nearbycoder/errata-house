@@ -8,7 +8,7 @@ The [Blood package](../engine/package.blood) exposes the `eh_*` functions throug
 blood build errata --emit cdylib --target wasm32-unknown-unknown --release -o ../site/play/game.wasm
 ```
 
-Blood 0.0.24 supplies a freestanding Wasm module. No WASI shim, JavaScript rules fallback or build server is required. [Book](../site/play/core.js) allocates memory, sends commands and decodes the view. It also holds undo snapshots and plans tap-to-walk paths on the currently printed floor. Each actual step goes through Blood, including a final safety check before an automatic walk enters danger. The animated game and website sample instantiate independent books.
+Blood 0.0.28 supplies a freestanding Wasm module. No WASI shim, JavaScript rules fallback or build server is required. [Book](../site/play/core.js) allocates memory, sends commands and decodes the view. It also holds undo snapshots and plans tap-to-walk paths on the currently printed floor. Each actual step goes through Blood, including a final safety check before an automatic walk enters danger. The animated game and website sample instantiate independent books.
 
 ## Make a room
 
